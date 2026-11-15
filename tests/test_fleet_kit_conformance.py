@@ -17,7 +17,7 @@ def test_every_kit_file_matches_the_manifest():
     bad = [n for n, h in man["files"].items()
            if hashlib.sha256((KIT / n).read_bytes()).hexdigest() != h]
     assert not bad, bad
-    assert man["version"] == 30
+    assert man["version"] == 31
 
 
 def test_claude_md_embeds_the_block_byte_exact():
@@ -46,6 +46,7 @@ def test_settings_wire_the_kit_hooks():
 def test_done_command_marks_and_prints_the_line():
     t = (ROOT / ".claude" / "commands" / "done.md").read_text(encoding="ascii")
     assert "fleet_done.py mark" in t and "Done ritual complete, safe to clear" in t
+    assert "fleet_done.py archive --auto" in t
 
 
 def test_git_hooks_call_fleet_identity():

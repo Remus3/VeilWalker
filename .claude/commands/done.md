@@ -95,6 +95,9 @@ Open work only. Add what this session opened; move closed items, verbatim, to
   `SESSION: <n+1>` line, the LAST line of the new file.
 - Raw text, ASCII, LF. PUBLIC repo: no path, id, name or email; siblings by
   channel code only. `python tools/vw_privacy.py scan` must stay clean.
+- Before the commit: `python ops/fleet_kit/fleet_done.py archive --auto`
+  (kit v31; acts only at 27648 B or more, moves older STATE OBSERVED blocks to
+  `docs/handoff-archive/`); commit the hand-off and any archive file together.
 - Commit it through fleet_gitlock (section 2) and push it with the batch.
 
 ## 7. Board (local only, kit v23)
