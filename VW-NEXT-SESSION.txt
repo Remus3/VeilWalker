@@ -47,6 +47,16 @@ STATE (reading 2026-10-25, tree created by MAIN on operator order)
     /done gate: python suite 134 passed; app `npm test` 69 passed.
 
 NEXT ACTION
+  Session 6 (2026-11-28) DONE: VW-CI-READ - push runs on a934265 (2026-11-02):
+  ci 41376826430 green (tier 1 ubuntu success, tier 2 windows skipped by its
+  condition), app 41376826569 green (ubuntu + windows), codeql 41376826437
+  green (js-ts, actions, python); weekly schedule runs on a934265 green
+  through 2026-11-23. `gh run list --commit` needs the full sha (short sha
+  reads []). VW-MEM-MODEL-EFFORT - MAIN ORDER 2026-11-08 1200 memory saved
+  byte for byte as feedback_model_and_effort_fit_the_task.md (sha256
+  286cd894fea4) plus its MEMORY.md line in the account memory dir (untracked,
+  outside the repo); read back. Agent pins (ORDER 1114 item 6): NA, no
+  .claude/agents directory in this tree. Item (a) below is closed by this.
   FIRST at session start: (a) read back the session 5 push: `gh run list
   --commit <tip>` (ci, app, codeql; record green/red). This file was committed
   before that push, so it cannot hold the result; the driver read CI after the
