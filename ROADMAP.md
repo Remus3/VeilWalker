@@ -1,5 +1,44 @@
 # ROADMAP - open work only
 
+- [ ] VW-PARKED (MAIN RULING 2026-11-27-1612, TERMINAL, record
+  2026-11-27-s80-time-gated R1): VW is PARKED as of 2026-11-27 (no product
+  commit W45-W47 after the W44 ORDER). MAIN starts no drive or work ORDER;
+  kit versions are still adopted and a FIX (security, broken CI) still
+  applies. MAIN ORDERs 2026-11-14-0934 and 2026-11-16-2005 are HELD: no
+  work, no answer owed while parked; they revive on an unpark. No reply
+  sent (TERMINAL). Reverses on: the operator's "keep VW" / "drive VW", or a
+  product commit from VW's own attended session (KEEP at the 2026-12-18
+  review). Note sha256 ef0f730d1968 equals MAIN's committed outbox blob
+  (verify_main True, read session 6, 2026-11-28). Folded from lane ref
+  347211c (session 6 review).
+  VW-PARK-DECIDE (adjudicated 2026-11-28, session 6): STAY-PARKED.
+  Alternatives: unpark on "continue" plus the 2026-10-29 standing order;
+  self-trigger an unpark with a product commit; half-unpark for
+  VW-APP-WATCHDOG only. Why: the RULING is later and more specific than the
+  standing order and names "keep VW" / "drive VW" as the unpark words; the
+  operator said "Headless - Operator Is Away", so session 6 is not attended
+  and its commits are not the attended product commit the RULING counts
+  (session 6 commits are kit-order housekeeping and records only); lane
+  spend on a parked tree is avoidable cost; reversal is one operator word.
+  DO-NOT-RE-LITIGATE (for /done to carry into the hand-off): VW stays
+  parked; "continue" alone does not unpark it. Reverses on: the operator's
+  "keep VW" / "drive VW", or a MAIN unpark note whose bytes match MAIN's
+  committed outbox copy by SHA-256.
+- [ ] VW-LANE-HELD: two lane refs are HELD for the unpark, not merged
+  (reviewed session 6; their notes are the two HELD ORDERs above).
+  (1) 3d3906fffc7dc7bb53379836c16218ef12562d07
+  refs/fleet-lanes/lane-0-vw-build-1794670560 - ORDER 2026-11-14-0934
+  (daily epic, lane refs, order skip, review proof, agent pins; note sha256
+  e71198ff0ce9, verify_main True): code in tools/vw_loop.py, tools/vw_lane.py,
+  tests, ROADMAP, docs/public-presentation.md; base aa454b1. Its tick step f
+  would queue one VW-APP epic a day, which is product work a parked tree must
+  not start. (2) ae01882c183ebd04486227414c8539432fb05843
+  refs/fleet-lanes/lane-0-vw-build-1794882961 - ORDER 2026-11-16-2005
+  (github refresh: README rewrite, issue templates; note sha256 7ecdf7423735,
+  verify_main True); base 1c9dddd. On an unpark: rebase each on main, rerun
+  the gate, merge, send the ONE ANSWER per ORDER. Their WORK rows were closed
+  session 6 as HELD (no reply owed), so the loop does not re-queue them.
+
 - [ ] VW-CASTING: Casting mode Quick Cast / Alternate cast Press and Hold 0.15
   / Items Instant Cast are menu-only and no file confirms them
   (`cl_citadel_quickcast_ability1-4` and `cl_citadel_items_quickcast_mode`
@@ -161,6 +200,13 @@ on built-in `node:sqlite` (D-DB), per-user DB, pinned migrations, backup.
   already names, matched on the note's date and title because an ANSWER cites its
   ORDER that way (1859 does), not by filename; a closed row's job does not run;
   and (c) is allowed or ruled out.
+  Session 6 read (2026-11-28, VW-LaneLoop Ready again): the tick has no park
+  check. It queues no product epic on main (the next-epic step is only in
+  held ref 3d3906f) and lane_jobs holds only .done files, but any inbox note
+  classed ORDER / FIX / RULING still starts a write lane while parked: the
+  TERMINAL 2026-11-27 RULING itself started one (347211c), against
+  FLEET-COMMON 10 ("never spawn on TERMINAL/no-reply notes"). Gaps (a) and
+  (d) stand. Accept adds: a TERMINAL note starts no lane.
 - [ ] VW-TEST-WSL-SHELL: `tests/test_commit_msg_hook.py` fails 2 tests when the
   suite starts from a PowerShell shell: `shutil.which` lands on the Windows
   WSL `bash.EXE`, which cannot read the hook path (rc 127). From Git Bash the

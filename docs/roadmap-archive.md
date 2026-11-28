@@ -152,3 +152,45 @@
   close stays unit-tested only. ANSWER 1859 predates the job, so the answer leg was
   not read in live sequence, and FIX 0825 item 4 reads on the 2005 ANSWER. Gaps:
   VW-LANE-ORDER-GAPS. Proof: b2f1994, tools/vw_loop.py, tests/test_loop.py.
+
+## Closed 2026-11-28 (session 6)
+
+- [x] VW-LANE-REVIEW: review the 8 lane commits under refs/fleet-lanes/
+  against their source notes before merging (VW-LANE-PROVENANCE).
+  Done 2026-11-28. Every ORDER / RULING note's sha256 equals MAIN's committed
+  outbox blob (verify_main True): 1108 bc9731aecac1, v30 0fa1b309d8f8, 1114
+  e71198ff0ce9, v31 1296ada942af, v32 dcfcba49a6a7, 1116 7ecdf7423735, 1127
+  RULING ef0f730d1968, v33 be4c7cd97c49. The v30-v33 kit bundle dirs are not
+  in MAIN's outbox: verify_main on <bundle>/MANIFEST.json is False on both the
+  default path and the bundle subpath (MAIN ships them untracked). Cross-check:
+  the v33 bundle MANIFEST.json sha256 c096f7b0c015 equals MAIN's committed
+  fleet-kit/MANIFEST.json at HEAD (dd95e36) and the vendored
+  ops/fleet_kit/MANIFEST.json. Verdicts:
+  - a017b36d5c20b476995e8277d1645ff62f02e46d (lane-0-vw-build-1794478860, v30
+    ORDER item 6 note_pause): MERGED by cherry-pick as 9ad42b1 (code and tests
+    were not on main; still valid on kit v33); ref retired.
+  - 13e8cd44b1df1f46fb5bc49a23828e9cddf521fc (lane-0-vw-build-1794190860,
+    VW-MEM-MODEL-EFFORT ROADMAP filing): FOLDED - the item it filed is done
+    (memory saved session 6, bd324ec), so it closes below instead of opening;
+    ref retired.
+  - 347211c9426b4879a8edc0bf8c27e24475c04191 (lane-0-vw-build-1795818061,
+    VW-PARKED record): FOLDED into ROADMAP VW-PARKED; ref retired.
+  - 67d6367406cd70facc314b8c3b2adaabd9c48827 (lane-0-vw-build-1794737160, v31
+    BLOCKED filing), 140f76b684a3c7d38c918b958d6ae9733378abff
+    (lane-0-vw-build-1794910860, v32 BLOCKED filing),
+    371c0a75840020b2059c3eca1e33409810f7e6f5 (lane-0-vw-build-1795860360, v33
+    BLOCKED filing): RETIRED, stale - v31, v32, v33 adopted on main in
+    1c9dddd, cb70b45, d27dcd8.
+  - 3d3906f (ORDER 1114) and ae01882 (ORDER 1116 github refresh): HELD for the
+    unpark, refs kept; see ROADMAP VW-LANE-HELD.
+  Answers: the 7 open rows in inbox_answers.jsonl closed - v30, v31, v32 by
+  close-order on their outbox ANSWERs (0405 f46292ec4de1, 0420 bce67e143ebd,
+  0423 c8ede62a25c6; each byte-equal to the copy in MAIN's inbox); 1108 and
+  the 1127 RULING TERMINAL, no reply; 1114 and 1116 HELD, no reply owed.
+  inbox_pending_orders.json reads pending []. No note sent.
+  Proof: 9ad42b1, ROADMAP VW-PARKED / VW-LANE-HELD.
+- [x] VW-MEM-MODEL-EFFORT (MAIN ORDER 2026-11-08, TERMINAL, no ANSWER): save
+  the note's text as the feedback memory and its MEMORY.md line; item 3
+  (model and effort per spawn) already holds in `tools/vw_lane.py plan()`.
+  Filed by lane 13e8cd4. Done 2026-11-28 session 6: memory saved byte for
+  byte and read back (see the hand-off). Proof: bd324ec.
