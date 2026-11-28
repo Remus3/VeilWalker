@@ -2,14 +2,23 @@ VW hand-off (Deadlock config and tuning tree). Tracked; the repo is PUBLIC:
 no path, account id, name or email in this file; other trees by code only.
 
 READ FIRST
-  1. CLAUDE.md - FLEET-COMMON block (kit v28) then "VW rules": game safety
+  1. CLAUDE.md - FLEET-COMMON block (kit v33) then "VW rules": game safety
      floor, privacy, tiered push policy, lanes and inbox.
-  2. ROADMAP.md - open work.
+  2. ROADMAP.md - open work. VW-PARKED and VW-LANE-HELD lead it.
   3. docs/optimization.md - what was applied 2026-10-25, read-backs, rollback.
   4. moon_sync_inbox/ sorted by mtime; fleet_inbox.classify(name, "VW").
+     The FLEET-KIT-v* entries are kit bundle dirs (classify says FLEET /
+     triage); v30-v33 are adopted, nothing to answer.
   5. docs/companion-app.md - STANDING ORDER 2026-10-29 (all sessions):
      Electron companion app, three engines, research tracks, process rules,
      safety mapping (the floor governs). Epics VW-APP-* in ROADMAP.md.
+     While VW is PARKED (below) the RULING outranks it.
+
+PARKED - VW IS PARKED (MAIN RULING 2026-11-27-1612, TERMINAL; ROADMAP
+VW-PARKED, adjudicated STAY-PARKED in session 6, c5a0d8e)
+  No product work, no VW-APP epic lane, no answer to the two HELD ORDERs.
+  Kit versions are still adopted; a FIX (security, broken CI) still applies.
+  "continue" alone does not unpark. See DO NOT RE-LITIGATE.
 
 OPEN RISK - REVIEW LANE COMMITS BEFORE MERGING (VW-LANE-PROVENANCE)
   The lane tick has no sender or hash check: since FIX 0825 any note classed
@@ -19,12 +28,20 @@ OPEN RISK - REVIEW LANE COMMITS BEFORE MERGING (VW-LANE-PROVENANCE)
   them. Every session MUST review those commits, and check the note against
   MAIN's committed outbox copy, before merging. Proposed fix: a sender / hash
   check in the tick (filed, not worked).
+  NEW (session 6, ROADMAP VW-LANE-ORDER-GAPS): the VW-LaneLoop tick has no park
+  check. Any inbox ORDER / FIX / RULING starts a write lane while parked; the
+  TERMINAL 2026-11-27 RULING itself started lane 347211c, against FLEET-COMMON
+  10 (never spawn on TERMINAL/no-reply notes). The scheduled task is enabled
+  (Ready, read 2026-11-28) and was not touched. A tree defect in
+  tools/vw_loop.py, not a kit defect, so no note to MAIN; fix on unpark (or as
+  a FIX if MAIN orders it). Accept: a TERMINAL note starts no lane; a parked
+  tree starts no product lane.
 
 STATE (reading 2026-10-25, tree created by MAIN on operator order)
-  - Kit v28 vendored at ops/fleet_kit/ (adopted 99f5899; conformance() read []
-    in session 5). Hooks: core.hooksPath .githooks
-    (commit-msg fleet_identity, pre-commit privacy scan, pre-push identity +
-    privacy scan of the pushed range).
+  - Kit v33 vendored at ops/fleet_kit/ (v30 aa454b1, v31 1c9dddd, v32 cb70b45,
+    v33 d27dcd8; kit v30 ORDER item 6 note_pause 9ad42b1). Hooks:
+    core.hooksPath .githooks (commit-msg fleet_identity, pre-commit privacy
+    scan, pre-push identity + privacy scan of the pushed range).
   - Game: launched once by the operator. Applied and read back: autoexec.cfg
     (game copy hash == repo copy), GPU preference high performance,
     fullscreen optimizations off, Steam launch options `+exec autoexec`
@@ -35,7 +52,8 @@ STATE (reading 2026-10-25, tree created by MAIN on operator order)
     install; tools/vw_paths.py finds it and redacts the id.
   - Lanes: tools/vw_lane.py (cap: live machine lane_cap_max, kit v25) -
     worktrees under the kit sidecar root VW/Worktree; loop armed 2026-10-31
-    (VW-LaneLoop, tools/vw_loop.py).
+    (VW-LaneLoop, tools/vw_loop.py). MAIN's quiesce is over: VW-LaneLoop read
+    Ready 2026-11-28. Never edit the task or the machine config.
   - Renamed 2026-10-25 (operator order): tree Deadlock -> VeilWalker, code
     DL -> VW, repo renamed on GitHub (old URL redirects), tools dl_* ->
     vw_*, ROADMAP ids VW-*, sidecar VW/. The game keeps its name.
@@ -43,131 +61,127 @@ STATE (reading 2026-10-25, tree created by MAIN on operator order)
     private vulnerability reporting on (read back). Dependabot PR #1 closed
     with a comment naming 439612b (read back via gh, session 3).
   - App: `app/` Electron shell (VW-APP-SCAFFOLD efe5f01), message bus
-    (VW-APP-BUS 0d62c07), SQLite store (VW-APP-DB 0d57133). Session 3
-    /done gate: python suite 134 passed; app `npm test` 69 passed.
+    (VW-APP-BUS 0d62c07), SQLite store (VW-APP-DB 0d57133).
 
 NEXT ACTION
-  Session 6 (2026-11-28) DONE: VW-CI-READ - push runs on a934265 (2026-11-02):
-  ci 41376826430 green (tier 1 ubuntu success, tier 2 windows skipped by its
-  condition), app 41376826569 green (ubuntu + windows), codeql 41376826437
-  green (js-ts, actions, python); weekly schedule runs on a934265 green
-  through 2026-11-23. `gh run list --commit` needs the full sha (short sha
-  reads []). VW-MEM-MODEL-EFFORT - MAIN ORDER 2026-11-08 1200 memory saved
-  byte for byte as feedback_model_and_effort_fit_the_task.md (sha256
-  286cd894fea4) plus its MEMORY.md line in the account memory dir (untracked,
-  outside the repo); read back. Agent pins (ORDER 1114 item 6): NA, no
-  .claude/agents directory in this tree. Item (a) below is closed by this.
-  FIRST at session start: (a) read back the session 5 push: `gh run list
-  --commit <tip>` (ci, app, codeql; record green/red). This file was committed
-  before that push, so it cannot hold the result; the driver read CI after the
-  push and put it in MAIN's ANSWER and the gitignored
-  ops/loop/control/progress/closeout-vw.json. Read those first.
-  (b) REVIEW then merge any lane commits under refs/fleet-lanes/ (see OPEN RISK)
-  and send pending answers in ops/loop/control/inbox_answers.jsonl
-  (VW-LOOP-SCOPE). Read before this commit: no refs; the v28 line closed.
-  (c) MAIN's quiesce: lane_cap_max is 1 and VW-LaneLoop is Disabled until after
-  the operator's reboot. Do not enable the task or edit the machine config; MAIN
-  restores them. When it is enabled, read VW-LANE-ORDER-GAPS first: (a) and (d)
-  can start a lane on an answered note. At this commit lane_jobs holds only .done.
-  (d) VW-PUBLIC-REVIEW is still DUE (LEFT by the closeout drive):
-  public_review_state.json is deliberately NOT written, so the next /done step
-  3a starts it. A lane ran it 2026-11-01 on 08e9c97 (rc 0, 16.2 s, 0.17 USD,
-  sonnet, no write permissions) and said no-change, but that was only partial:
-  it read README.md, SECURITY.md, NOTICE and LICENSE head, and listed docs/, so
-  the in-scope docs were seen by name only. `gh repo view` and `gh release list`
-  were refused (no tags exist). Recording no-change would have stopped the
-  review that still has to read them. See the VW-PUBLIC-REVIEW row.
-  ON "continue": next VW-APP epic in ROADMAP order via lanes (queue jobs
-  with `tools/vw_loop.py queue`): VW-APP-INGEST (after GAME + DB, both
-  done) and VW-APP-E1 (after HERO + BUS, both done) are unblocked; also
-  VW-APP-WATCHDOG (after: none). Then E2, E3, OVERLAY, COMPANION,
-  CONTROLLER, COACH.
-  Session 4 (2026-11-01), scope inbox only by operator word ("just the inbox-
-  not roadmap work at this time"); no roadmap work, no lane job, nothing
-  queued. The session checklist was NOT printed at session start; the one task
-  was VW-INBOX: process the inbox (done). Worked: MAIN FIX 2026-11-01 0825
-  (9bd6c17, 51221f9, c8f0663). Read back at /done 4: the three commits in
-  git log; FIX note sha256 52f76e64115d in the seen ledger equals the inbox
-  copy; outbox ANSWER `2026-11-01-1805-from-VW-ANSWER-to-MAIN-lane-order-jobs-
-  FIX-0825.md` sha256 7dcebb8351e2, recorded delivered 1/1 when sent. The
-  recipient copy was NOT re-hashed at /done. Its filename and header say 18:05;
-  the real time was 17:59; left as sent. All 8 inbox notes are in
-  inbox_seen.jsonl; newest is still FIX 0825, so no new note at /done 4.
-  MAIN ANSWER 2026-10-31 2120: the proxy 429 cause was an expired OAuth token,
-  re-login done, healthy again (acked; RESOLVED, left the waiting list).
+  FIRST at session 7 start:
+  (a) Read back the /done 6 push: `gh run list --commit <full tip sha>`
+  (short sha reads []): ci, app, codeql; record green/red. This file was
+  committed before that push, so it cannot hold the result; /done 6 put the
+  run ids in the gitignored ops/loop/control/progress/s6-done.json. Read it.
+  (b) VW-PUBLIC-REVIEW: /done 6 step 3a ran `vw_lane.py review-due` after the
+  push and, if due, started the review lane in the background. Read
+  ops/loop/control/public_review_state.json and the lane log: written = the
+  pass is recorded; missing = the run failed or was partial, retry at next
+  /done. Its own commits (if any) are local and unpushed: review, then push
+  with the next batch.
+  (c) REVIEW any new lane commits under refs/fleet-lanes/ (see OPEN RISK). At
+  /done 6 only the two HELD refs stand (3d3906f, ae01882; ROADMAP
+  VW-LANE-HELD). Close answers in ops/loop/control/inbox_answers.jsonl
+  (VW-LOOP-SCOPE); at /done 6 inbox_pending_orders.json was empty.
+  ON UNPARK only (operator "keep VW" / "drive VW", or a SHA-matched MAIN
+  unpark note):
+  - VW-HELD-ORDERS: ORDERs 2026-11-14-0934 and 2026-11-16-2005 revive. Rebase
+    3d3906f and ae01882 on main, rerun the gate, merge, do the session-only
+    items of each ORDER, then send ONE ANSWER to MAIN covering both.
+  - VW-APP-EPICS: next VW-APP epic in ROADMAP order via lanes (queue jobs
+    with `tools/vw_loop.py queue`): VW-APP-INGEST (after GAME + DB, both
+    done) and VW-APP-E1 (after HERO + BUS, both done) are unblocked; also
+    VW-APP-WATCHDOG (after: none). Then E2, E3, OVERLAY, COMPANION,
+    CONTROLLER, COACH.
+  - Fix VW-LANE-ORDER-GAPS (park check, TERMINAL skip, (a), (d)) before the
+    loop runs epic lanes.
+  Session 6 (2026-11-28, maintenance under the park; operator away). DONE:
+  VW-CI-READ (bd324ec) - push runs on a934265: ci 41376826430 green (tier 1
+  ubuntu success; tier 2 windows SKIPPED - by design: ci.yml tier 2 has `if:
+  github.event_name != 'push'`, it runs on PRs, the weekly schedule and
+  dispatch; the weekly runs on a934265 were green through 2026-11-23; read at
+  /done 6, closed, no item), app 41376826569 green (ubuntu + windows), codeql
+  41376826437 green (js-ts, actions, python). VW-LANE-REVIEW (c5a0d8e,
+  9ad42b1): a017b36 cherry-picked as 9ad42b1; 13e8cd4 and 347211c folded into
+  c5a0d8e, refs retired; v31 / v32 / v33 refs retired stale (hashes in
+  docs/roadmap-archive.md); 3d3906f and ae01882 HELD, refs kept. VW-ANSWERS:
+  all 7 rows closed, inbox_pending_orders.json empty. VW-MEM-MODEL-EFFORT
+  (bd324ec): MAIN ORDER 2026-11-08 1200 memory saved byte for byte as
+  feedback_model_and_effort_fit_the_task.md (sha256 286cd894fea4) plus its
+  MEMORY.md line in the account memory dir (outside the repo); read back.
+  Agent pins (ORDER 1114 item 6): NA, no .claude/agents directory.
+  VW-PARK-DECIDE: adjudicator ruled STAY-PARKED (ROADMAP, c5a0d8e).
+  CARRIED: VW-APP-EPICS and VW-HELD-ORDERS (ON UNPARK above).
+  GATE at /done 6 (Git Bash, fleet_suite_gate, `python.exe -m pytest -o
+  addopts=""`, Python 3.14): 169 passed, 0 failed, rc 0; vw_privacy.py scan
+  rc 0. Pushed at /done 6: kit v30-v33 adoptions, bd324ec, 9ad42b1, c5a0d8e
+  and this hand-off. ROADMAP unchanged at /done 6 (session 6 rows landed in
+  c5a0d8e). Inbox at /done 6: no new note since the v33 ORDER and the 1612
+  RULING, both seen.
+  Session 4 (2026-11-01), inbox only. Worked MAIN FIX 2026-11-01 0825
+  (9bd6c17, 51221f9, c8f0663); FIX note sha256 52f76e64115d; outbox ANSWER
+  `2026-11-01-1805-from-VW-ANSWER-to-MAIN-lane-order-jobs-FIX-0825.md`
+  sha256 7dcebb8351e2, delivered 1/1; the recipient copy was NOT re-hashed;
+  its 18:05 stamp was really 17:59, left as sent. MAIN ANSWER 2026-10-31
+  2120: the proxy 429 cause was an expired OAuth token (RESOLVED).
   Filed in session 4, still open: VW-LANE-PROVENANCE (OPEN RISK above);
-  VW-TEST-WSL-SHELL (tests/test_commit_msg_hook.py has 2 failures when the suite
-  starts from PowerShell: `which` finds the Windows WSL bash.EXE, which cannot
-  read the hook path).
+  VW-TEST-WSL-SHELL (tests/test_commit_msg_hook.py has 2 failures when the
+  suite starts from PowerShell: `which` finds the Windows WSL bash.EXE, which
+  cannot read the hook path). Run the gate from Git Bash.
   Session 5 (2026-11-01), MAIN headless drive closeout-vw for ORDER 2026-11-01
-  2005. Lane b2f1994 reviewed and merged (the v28 ORDER, see below); VW-2 4106331,
-  VW-5 8e27d0b, VW-1 8e7f043 worked by the session; rulings 08e9c97. Note sha256
-  9114501b0da2 equals MAIN's committed outbox blob (verify_main True). VW-LANE-
-  ORDER-LIVE closed on a live read; gaps in VW-LANE-ORDER-GAPS. The one hand tick
-  ran the older v28 note, already answered at 18:59, not the 2005 ORDER.
-  DISCLOSED SLIPS: the ff merge of b2f1994 ran outside fleet_gitlock (not rerun);
-  queue entry order-9114501b0da2c016 was hand-retired to .done BEFORE the
-  adjudicator ran, which then upheld it (rulings in 08e9c97). The public review
-  ran before the push, not after it as step 3a says, so one push could carry any
-  commit it made; it made none. FIX 0825 blocked branch: unit-tested only.
-  GATE at session 5, on the code at 08e9c97 (Git Bash, fleet_suite_gate,
-  `python.exe -m pytest -o addopts=""`): 168 passed, 0 failed, rc 0; `npm test`
-  in app/: 71 passed, 0 failed; vw_privacy.py scan rc 0. Commits after 08e9c97 are
-  docs only, and the same gate ran again at /done.
-  GATE at /done 4: run from Git Bash through the Bash tool, avoiding the WSL
-  shell, via fleet_suite_gate.py run with `python.exe -m pytest` (Python 3.14)
-  and `-o addopts=""` so the count prints: 160 passed, 0 failed, 0 skipped, rc
-  0, about 1 s, run twice (same result). Not a green from PowerShell, which
-  still has the 2 failures above. vw_privacy.py scan: clean, rc 0.
+  2005: lane b2f1994 merged; VW-2 4106331, VW-5 8e27d0b, VW-1 8e7f043; rulings
+  08e9c97. DISCLOSED SLIPS: the ff merge of b2f1994 ran outside fleet_gitlock
+  (not rerun); queue entry order-9114501b0da2c016 was hand-retired to .done
+  before the adjudicator ran, which then upheld it; the public review ran
+  before the push, not after it as step 3a says (it made no commit). FIX 0825
+  blocked branch: unit-tested only.
   Session 3 (2026-10-31) landed: VW-CI-FIX (8581383), VW-PR1-NOTE,
   VW-REVIEW-FAIL (8c60219, 0753061), VW-CVAR-CHECK (3ee8072; 0 cheat /
   devonly, 5 engine cvars unknown -> VW-CVAR-DUMP), VW-APP-SCAFFOLD
-  (efe5f01), VW-APP-BUS (0d62c07), VW-APP-DB (0d57133), docs (1eb6c7f).
+  (efe5f01), VW-APP-BUS (0d62c07), VW-APP-DB (0d57133); app CI fix a73250b.
   Follow-ups filed: VW-APP-UPDATE-E2E, VW-APP-WATCHDOG, VW-CVAR-DUMP.
-  Read back at /done 3: 8980677 ci green, codeql green, app RED on ubuntu
-  (SEC-E1 backslash case resolved on posix); fixed in a73250b (VW-APP-CI-FIX,
-  resolver refuses backslash / dot-dot on every OS): ci, app and codeql green.
   Headless drive 2026-11-01 (MAIN ORDER 2026-10-31 2215, W44): topics +
-  README (items 1-2), tools/vw_frametime.py, commit-msg 72-char subject
-  refusal, tools/vw_cvar_drift.py (VW-CVAR-DRIFT); ONE ANSWER sent. Pushed
-  with the /done 4 batch.
+  README, tools/vw_frametime.py, commit-msg 72-char subject refusal,
+  tools/vw_cvar_drift.py (VW-CVAR-DRIFT); ONE ANSWER sent.
   PROCESS: sub-agents sharing one session scratchpad must use unique file
-  names (one agent's progress helper was overwritten on 2026-10-31).
-  pytest.ini addopts carries -q, so `pytest -q` prints no pass count;
-  check the exit code or run without -q.
-  Board: a render shows the done group plus fresh running progress files,
-  so row count exceeds open tasks by design (checked fleet_board.build;
-  not a defect, no note to MAIN).
+  names. pytest.ini addopts carries -q, so `pytest -q` prints no pass count;
+  run with `-o addopts=""`. The /done push (step 3) comes after the hand-off
+  commit, so the hand-off never holds its own CI result; it lives in the
+  gitignored progress file. Board: not opted in (step 7 is a no-op).
   Operator orders 2026-10-29 (still open):
   A) Release versioning: rules in docs/release.md, guard
      tools/vw_release.py + tests/test_release.py, CLAUDE.md RELEASES line.
      Every release runs `vw_release.py check <ver>` (one patch/minor step,
      batch per run, no time gate). No tag cut yet; first is v0.1.0.
-  B) Run cap: MAIN's v26 ruling granted 500 through the machine config (read
-     back 500, kit v28) and declined an automatic reset. Never reset the kit
-     ledger locally; `budget reset` is interactive, on the operator's word.
+  B) Run cap: MAIN's v26 ruling granted 500 through the machine config and
+     declined an automatic reset. Never reset the kit ledger locally;
+     `budget reset` is interactive, on the operator's word.
   C) Public presentation review (VW-PUBLIC-REVIEW, recurring): rules in
-     docs/public-presentation.md; /done step 3a. Due and unblocked, see (d).
-  Operator-only acts (batched, next time in game):
+     docs/public-presentation.md; /done step 3a. See (b) above. The
+     2026-11-01 lane pass was partial (README, SECURITY, NOTICE, LICENSE head
+     only; `gh repo view` / `gh release list` refused), so it is not a pass.
+
+OPERATOR ASK (one batch; needs the game running, or Steam closed)
   1) VW-CASTING: confirm the three casting options in the menu (no file
   shows them). 2) VW-AUTOEXEC-VERIFY: one F7 console look for the echo and
-  "Unknown command". 3) VW-MEASURE: FIRST one baseline match at the
-  current config - three 60 s + 60 s Sandbox runs per docs/measurement.md,
-  each captured with PresentMon to a CSV in the gitignored ops/runtime/;
-  then `python tools/vw_frametime.py r1.csv r2.csv r3.csv --process
-  project8.exe --md docs/measurements/<date>-baseline.md` (W44 ORDER item
-  3); then DLSS 1.5x vs DLAA, D3D 11 vs Vulkan.
-  4) VW-POWER: Balanced vs High performance power plan in game.
-  5) VW-APP-CONLOG needs one launch with -condebug (set only while Steam is
-  closed). 6) VW-CVAR-DUMP: run `cvarlist` in the console and save the
-  text to the gitignored ops/runtime/cvarlist.txt (steps in
-  docs/optimization.md "Cvar flag check").
-  Operator go needed: VW-APP-UPDATE-E2E (publish two app release drafts).
+  "Unknown command". 3) VW-MEASURE (also ORDER 1114 item 5, HELD): FIRST one
+  baseline match at the current config - three 60 s + 60 s Sandbox runs per
+  docs/measurement.md, each captured with PresentMon to a CSV in the
+  gitignored ops/runtime/; then `python tools/vw_frametime.py r1.csv r2.csv
+  r3.csv --process project8.exe --md docs/measurements/<date>-baseline.md`;
+  then DLSS 1.5x vs DLAA, D3D 11 vs Vulkan. 4) VW-POWER: Balanced vs High
+  performance power plan in game. 5) VW-APP-CONLOG: one launch with
+  -condebug (set only while Steam is closed). 6) VW-CVAR-DUMP: run
+  `cvarlist` in the console and save the text to the gitignored
+  ops/runtime/cvarlist.txt (steps in docs/optimization.md "Cvar flag
+  check"). 7) Go for VW-APP-UPDATE-E2E (publish two app release drafts).
   Earlier closed context: controls done 2026-10-25 23:16 (reticle-free
   autoexec, game copy sha256 a38b0d66aec5 = repo copy); exclusive
   fullscreen 240 Hz applied 2026-10-26, read back 1/0, 240/1.
 
 DO NOT RE-LITIGATE
+  - VW stays PARKED under MAIN's RULING 2026-11-27-1612 (note sha256
+    ef0f730d1968 equals MAIN's committed outbox blob); adjudicated
+    STAY-PARKED in session 6. "continue" alone does not unpark. Reverses
+    on: the operator's "keep VW" or "drive VW", or a MAIN unpark note whose
+    bytes match MAIN's committed outbox copy by SHA-256. Re-check the inbox
+    for such a note every session.
   - No game binary, VPK, memory or input automation, ever (CLAUDE.md floor).
     Reverses: never.
   - Launch options are not written while Steam runs (it rewrites
@@ -189,5 +203,9 @@ DO NOT RE-LITIGATE
     Reverses: MAIN names a different cause.
   - The app store uses built-in node:sqlite (D-DB, zero runtime deps).
     Reverses: node:sqlite removed or unstable in the pinned Electron.
+  - CI tier 2 (windows) skipping on a plain push is by design (ci.yml `if:
+    github.event_name != 'push'`; the local gate covers it, the weekly
+    schedule runs it). Reverses: a red weekly tier 2, or a rule that every
+    push runs Windows.
 
-SESSION: 6
+SESSION: 7
