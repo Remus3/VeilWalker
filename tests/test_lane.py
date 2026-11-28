@@ -154,6 +154,17 @@ def test_other_failures_earn_no_cooldown(tmp_path):
     assert vw_lane.review_decision(None, T0)[0]
 
 
+def test_review_cooldown_writes_one_kit_pause_row(tmp_path):
+    # Kit v30 PAUSE REASONS: the driver's own hold is recorded as reason "limit".
+    import fleet_lanes
+    row = vw_lane.note_review_pause(fleet_lanes, tmp_path, "review")
+    assert row["tree"] == "VW" and row["lane"] == "review" and row["reason"] == "limit"
+    assert "cooldown" in row["detail"]
+    assert vw_lane.note_review_pause(fleet_lanes, tmp_path, "review") is None  # deduped
+    rows = (tmp_path / fleet_lanes.PAUSE_LOG_REL).read_text(encoding="ascii").splitlines()
+    assert len(rows) == 1
+
+
 def test_a_bad_retry_after_does_not_silence_the_review():
     assert vw_lane.review_cooldown({"retry_after": "soon"}, T0) is None
     assert vw_lane.review_cooldown({}, T0) is None
@@ -185,6 +196,8 @@ def test_run_records_the_cooldown_only_for_the_public_review(monkeypatch, tmp_pa
         def __exit__(self, *exc):
             return False
 
+    pauses = []
+
     class FL:
         LaneRefused = RuntimeError
 
@@ -196,11 +209,16 @@ def test_run_records_the_cooldown_only_for_the_public_review(monkeypatch, tmp_pa
         def run_lane(*_a, **_k):
             return Claim()
 
+        @staticmethod
+        def note_pause(root, code, lane, reason, detail=""):
+            pauses.append((code, lane, reason))
+
     monkeypatch.setattr(vw_lane, "_kit", lambda: (None, FL))
     monkeypatch.setattr(vw_lane, "ROOT", tmp_path)
     monkeypatch.setattr(vw_lane, "_job", lambda *_a, **_k: dict(LIMIT_LINE))
     monkeypatch.setattr(vw_lane, "keep_and_prune", lambda *_a, **_k: {"ref": None})
     vw_lane.run("review", "other-note", "p")
-    assert vw_lane.read_review_state(tmp_path) is None
+    assert vw_lane.read_review_state(tmp_path) is None and pauses == []
     vw_lane.run("review", vw_lane.REVIEW_NOTE, "p")
     assert "retry_after" in vw_lane.read_review_state(tmp_path)
+    assert pauses == [("VW", "review", "limit")]

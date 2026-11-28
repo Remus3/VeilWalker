@@ -140,8 +140,8 @@ def run(lane, note, prompt, writes_code=False, kind="build", effort=None):
                 kept = keep_and_prune(ROOT, claim["worktree"], run_id)
             line = dict(line)
             line["kept"] = kept
-            if note == REVIEW_NOTE:
-                record_review_failure(ROOT, line)
+            if note == REVIEW_NOTE and record_review_failure(ROOT, line):
+                note_review_pause(fl, ROOT, lane)
             return line
     except fl.LaneRefused as exc:  # lanes_full, lane_held or admission
         return _skipped("lane refused (%s); retry next tick" % exc)
@@ -276,6 +276,15 @@ def record_review_failure(root, line, now=None):
     except OSError:
         return None
     return doc
+
+
+def note_review_pause(fl, root, lane):
+    """Kit v30 pause row for the review cooldown, the one hold this driver puts
+    on itself (run cap, USD ceiling and error pause are written by the kit).
+    Returns the kit's row or None; never raises (note_pause never does)."""
+    return fl.note_pause(root, CODE, lane, "limit",
+                         "public review cooldown %dh after a limit or auth failure"
+                         % REVIEW_COOLDOWN_H)
 
 
 def review_cooldown(state, now):
