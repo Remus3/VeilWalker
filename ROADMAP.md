@@ -90,6 +90,34 @@
   --writes-code a lane has no allowlist, so `gh repo view` and `gh release list`
   were refused and it read README.md, SECURITY.md, NOTICE and LICENSE head only.
   The job needs `gh repo view` allowed and a way to reach the state file.
+  Second lane run 2026-11-28 on 89a5a3b (started by /done 6, --writes-code,
+  effort low; usage row 32), rc 0 but PARTIAL: its permission set refused
+  `gh repo view`, `gh release list` and the write of the gitignored state file
+  (outside its worktree). Reviewed README.md, LICENSE, NOTICE, SECURITY.md,
+  docs/optimization.md, docs/measurement.md, docs/controls.md: no change
+  needed. Unreviewed: GitHub About and releases. Decision (/done 7,
+  2026-11-29): session wrote the partial record (last_commit 89a5a3b,
+  last_date 2026-11-28, result partial, notes "About/releases unreviewed") and
+  started no retry. Alternative: retry at step 3a. Why: the same permission set
+  ends partial again (a wasted run); the fix is VW-REVIEW-PERMS, a code change
+  not made under the park. Next review is due 7 days on (2026-12-05) or on a
+  user-facing change. Reverses on: VW-REVIEW-PERMS landing (then retry).
+- [ ] VW-REVIEW-PERMS: the review lane cannot finish a pass. A writes_code lane
+  gets acceptEdits (worktree only) plus LANE_COMMANDS in `tools/vw_lane.py`
+  `lane_permissions()`: no `gh` read and no write of
+  `ops/loop/control/public_review_state.json` in the main checkout. A tree
+  defect (this tree's lane config, not the fleet kit), so no note to MAIN.
+  Proposed fix: a review-only permission set with `gh repo view:*` and
+  `gh release list:*` (read-only), and the driver (not the lane) writes the
+  state file from the lane's final result line. Accept: a test pins the review
+  set (gh read only, no gh write, no push); one live review pass writes the
+  state file with result ok. Filed /done 7 (2026-11-29); not worked while
+  parked (tooling change; a FIX from MAIN or an unpark starts it).
+- [ ] VW-PUBLIC-IDS (low priority, from the 2026-11-28 review): public docs
+  cite internal ROADMAP ids an outsider cannot follow - docs/optimization.md
+  lines 74 and 135, docs/controls.md line 31, docs/measurement.md line 4.
+  Accept: each reads as plain prose (or links ROADMAP.md) at the next public
+  review pass. Not edited now (parked).
 - [ ] VW-CVAR-DRIFT (recurring, per game patch): `tools/vw_cvar_drift.py
   fetch` then `check` diffs the autoexec convars against the public
   GameTracking-Deadlock dump at the two newest patches and flags removed /

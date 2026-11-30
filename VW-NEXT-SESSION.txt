@@ -64,21 +64,27 @@ STATE (reading 2026-10-25, tree created by MAIN on operator order)
     (VW-APP-BUS 0d62c07), SQLite store (VW-APP-DB 0d57133).
 
 NEXT ACTION
-  FIRST at session 7 start:
-  (a) Read back the /done 6 push: `gh run list --commit <full tip sha>`
-  (short sha reads []): ci, app, codeql; record green/red. This file was
-  committed before that push, so it cannot hold the result; /done 6 put the
-  run ids in the gitignored ops/loop/control/progress/s6-done.json. Read it.
-  (b) VW-PUBLIC-REVIEW: /done 6 step 3a ran `vw_lane.py review-due` after the
-  push and, if due, started the review lane in the background. Read
-  ops/loop/control/public_review_state.json and the lane log: written = the
-  pass is recorded; missing = the run failed or was partial, retry at next
-  /done. Its own commits (if any) are local and unpushed: review, then push
-  with the next batch.
+  FIRST at session 8 start:
+  (a) Read back the /done 7 push: `gh run list --commit <full tip sha>`
+  (short sha reads []): ci, codeql, fleet-identity-guard; record green/red.
+  This file was committed before that push, so it cannot hold the result;
+  /done 7 put the run ids in the gitignored
+  ops/loop/control/progress/s7-done.json. Read it.
+  (b) VW-PUBLIC-REVIEW: /done 7 wrote the PARTIAL record to
+  ops/loop/control/public_review_state.json (last_commit 89a5a3b, last_date
+  2026-11-28, result partial, About/releases unreviewed) and started NO retry
+  (decision in ROADMAP VW-PUBLIC-REVIEW: the same permission set ends partial
+  again; fix is VW-REVIEW-PERMS). review-due turns due again on 2026-12-05
+  or a user-facing change: then decide again (retry only if VW-REVIEW-PERMS
+  has landed, else write a fresh partial record). Reverses on:
+  VW-REVIEW-PERMS landing.
   (c) REVIEW any new lane commits under refs/fleet-lanes/ (see OPEN RISK). At
-  /done 6 only the two HELD refs stand (3d3906f, ae01882; ROADMAP
+  /done 7 only the two HELD refs stand (3d3906f, ae01882; ROADMAP
   VW-LANE-HELD). Close answers in ops/loop/control/inbox_answers.jsonl
-  (VW-LOOP-SCOPE); at /done 6 inbox_pending_orders.json was empty.
+  (VW-LOOP-SCOPE); at /done 7 all rows closed and inbox_pending_orders.json
+  empty.
+  (d) Inbox by mtime, fleet_inbox.classify on any note newer than the v33
+  ORDER 2026-11-27-1618; look for an unpark note (DO NOT RE-LITIGATE).
   ON UNPARK only (operator "keep VW" / "drive VW", or a SHA-matched MAIN
   unpark note):
   - VW-HELD-ORDERS: ORDERs 2026-11-14-0934 and 2026-11-16-2005 revive. Rebase
@@ -91,6 +97,27 @@ NEXT ACTION
     CONTROLLER, COACH.
   - Fix VW-LANE-ORDER-GAPS (park check, TERMINAL skip, (a), (d)) before the
     loop runs epic lanes.
+  - VW-REVIEW-PERMS (filed /done 7, ROADMAP): review lane needs gh read-only
+    and a driver-side state-file write; tree defect in tools/vw_lane.py, not
+    kit, no note to MAIN. Not worked while parked unless MAIN orders a FIX.
+  - VW-PUBLIC-IDS (filed /done 7, ROADMAP, low): internal ROADMAP ids in
+    public docs (optimization.md 74 / 135, controls.md 31, measurement.md 4).
+  Session 7 (2026-11-29, maintenance under the park; operator away). DONE:
+  VW-CI-READ - /done 6 push 89a5a3b read back: ci 46175303792 success,
+  codeql 46175303818 success, fleet-identity-guard 46175303973 success.
+  VW-LANE-REVIEW - refs/fleet-lanes holds exactly the 2 HELD refs
+  (lane-0-vw-build-1794670560 3d3906f, lane-0-vw-build-1794882961 ae01882),
+  kept held while parked; inbox_answers.jsonl all closed;
+  inbox_pending_orders.json empty. VW-INBOX-CHECK - newest inbox item is the
+  v33 ORDER 2026-11-27-1618 (adopted d27dcd8); no newer note, no unpark note
+  (read again at /done 7). VW-PUBLIC-REVIEW PARTIAL - the 2026-11-28 lane
+  (log vw-review-1795890035 under the gitignored lane_logs, opus effort low)
+  rc 0 but gh and the state-file write were refused; files reviewed, no
+  change needed; partial record written, no retry (see (b)); VW-REVIEW-PERMS
+  and VW-PUBLIC-IDS filed. ROADMAP: no item closed (archive unchanged).
+  GATE at /done 7 (Git Bash, fleet_suite_gate, `python -m pytest -o
+  addopts=""`, Python 3.14): 169 passed, 0 failed, rc 0; vw_privacy.py scan
+  rc 0. Pushed at /done 7: ROADMAP filings and this hand-off (docs only).
   Session 6 (2026-11-28, maintenance under the park; operator away). DONE:
   VW-CI-READ (bd324ec) - push runs on a934265: ci 41376826430 green (tier 1
   ubuntu success; tier 2 windows SKIPPED - by design: ci.yml tier 2 has `if:
@@ -208,4 +235,4 @@ DO NOT RE-LITIGATE
     schedule runs it). Reverses: a red weekly tier 2, or a rule that every
     push runs Windows.
 
-SESSION: 7
+SESSION: 8
