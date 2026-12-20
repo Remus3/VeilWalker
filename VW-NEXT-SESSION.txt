@@ -2,13 +2,14 @@ VW hand-off (Deadlock config and tuning tree). Tracked; the repo is PUBLIC:
 no path, account id, name or email in this file; other trees by code only.
 
 READ FIRST
-  1. CLAUDE.md - FLEET-COMMON block (kit v33) then "VW rules": game safety
+  1. CLAUDE.md - FLEET-COMMON block (kit v38) then "VW rules": game safety
      floor, privacy, tiered push policy, lanes and inbox.
   2. ROADMAP.md - open work. VW-PARKED and VW-LANE-HELD lead it.
   3. docs/optimization.md - what was applied 2026-10-25, read-backs, rollback.
   4. moon_sync_inbox/ sorted by mtime; fleet_inbox.classify(name, "VW").
      The FLEET-KIT-v* entries are kit bundle dirs (classify says FLEET /
-     triage); v30-v33 are adopted, nothing to answer.
+     triage); v30-v38 are adopted. v38 ORDER note owed an answer when it
+     lands (VW-KIT38-ANSWER below).
   5. docs/companion-app.md - STANDING ORDER 2026-10-29 (all sessions):
      Electron companion app, three engines, research tracks, process rules,
      safety mapping (the floor governs). Epics VW-APP-* in ROADMAP.md.
@@ -38,8 +39,9 @@ OPEN RISK - REVIEW LANE COMMITS BEFORE MERGING (VW-LANE-PROVENANCE)
   tree starts no product lane.
 
 STATE (reading 2026-10-25, tree created by MAIN on operator order)
-  - Kit v33 vendored at ops/fleet_kit/ (v30 aa454b1, v31 1c9dddd, v32 cb70b45,
-    v33 d27dcd8; kit v30 ORDER item 6 note_pause 9ad42b1). Hooks:
+  - Kit v38 vendored at ops/fleet_kit/ (v30 aa454b1, v31 1c9dddd, v32 cb70b45,
+    v33 d27dcd8, v36 7325b08 (cum. v34-v35), v37 05d7256, v38 ef1aa41; kit
+    v30 ORDER item 6 note_pause 9ad42b1). Hooks:
     core.hooksPath .githooks (commit-msg fleet_identity, pre-commit privacy
     scan, pre-push identity + privacy scan of the pushed range).
   - Game: launched once by the operator. Applied and read back: autoexec.cfg
@@ -64,27 +66,48 @@ STATE (reading 2026-10-25, tree created by MAIN on operator order)
     (VW-APP-BUS 0d62c07), SQLite store (VW-APP-DB 0d57133).
 
 NEXT ACTION
-  FIRST at session 8 start:
-  (a) Read back the /done 7 push: `gh run list --commit <full tip sha>`
+  FIRST at session 9 start:
+  (a) Read back the /done 8 push: `gh run list --commit <full tip sha>`
   (short sha reads []): ci, codeql, fleet-identity-guard; record green/red.
   This file was committed before that push, so it cannot hold the result;
-  /done 7 put the run ids in the gitignored
-  ops/loop/control/progress/s7-done.json. Read it.
-  (b) VW-PUBLIC-REVIEW: /done 7 wrote the PARTIAL record to
-  ops/loop/control/public_review_state.json (last_commit 89a5a3b, last_date
-  2026-11-28, result partial, About/releases unreviewed) and started NO retry
-  (decision in ROADMAP VW-PUBLIC-REVIEW: the same permission set ends partial
-  again; fix is VW-REVIEW-PERMS). review-due turns due again on 2026-12-05
-  or a user-facing change: then decide again (retry only if VW-REVIEW-PERMS
-  has landed, else write a fresh partial record). Reverses on:
-  VW-REVIEW-PERMS landing.
-  (c) REVIEW any new lane commits under refs/fleet-lanes/ (see OPEN RISK). At
-  /done 7 only the two HELD refs stand (3d3906f, ae01882; ROADMAP
-  VW-LANE-HELD). Close answers in ops/loop/control/inbox_answers.jsonl
-  (VW-LOOP-SCOPE); at /done 7 all rows closed and inbox_pending_orders.json
-  empty.
-  (d) Inbox by mtime, fleet_inbox.classify on any note newer than the v33
-  ORDER 2026-11-27-1618; look for an unpark note (DO NOT RE-LITIGATE).
+  /done 8 put the range, run ids and the review decision in the gitignored
+  ops/loop/control/progress/s8-done.json. Read it. (/done 7 push 5e31ac2
+  read back session 8 /done: fleet-identity-guard 46342494549 success; the
+  later scheduled ci 49237458147, app 49236640380, codeql 49232194777 on it
+  all success. Closed.)
+  (b) VW-PUBLIC-REVIEW: review-due read DUE at /done 8 (21 days). Decision
+  (self-adjudicated /done 8): NO lane; a fresh record written to
+  ops/loop/control/public_review_state.json (result partial-skipped, last
+  date 2026-12-19). Alternatives: start the review lane (the same
+  permission set ends partial again, a wasted run on a parked tree); fix
+  VW-REVIEW-PERMS inside /done (code work, out of /done scope while
+  parked). Next due 7 days on or a user-facing change: decide again the same
+  way. Reverses on: VW-REVIEW-PERMS landing (then retry).
+  (c) REVIEW lane commits under refs/fleet-lanes/ (see OPEN RISK). At /done
+  8: the two HELD refs (3d3906f, ae01882; ROADMAP VW-LANE-HELD) plus TWO
+  NEW unreviewed refs 8bc8c20 (kit v36 ORDER re-verify) and 1c7db54 (kit
+  v37 FIX blocked note), both ROADMAP-only: ROADMAP VW-LANE-REVIEW-S9.
+  Close answers in ops/loop/control/inbox_answers.jsonl (VW-LOOP-SCOPE);
+  the v36 / v37 rows were closed in session 8 (answers delivered, verified
+  byte-equal).
+  (d) Inbox by mtime, fleet_inbox.classify on any note newer than the v37
+  FIX 2026-12-07-2300; look for an unpark note (DO NOT RE-LITIGATE) and
+  the v38 ORDER (next item).
+  (e) VW-KIT38-ANSWER (ROADMAP): MAIN's v38 ORDER note
+  2026-12-13-1550-from-MAIN-ORDER-to-ALL-TEN-FLEET-KIT-v38-cumulative-ONE-ANSWER.md
+  (sha256 starts 9DDE8B6C) had NOT reached VW's inbox at /done 8. When it
+  lands: check its bytes against MAIN's outbox copy, then send ONE ANSWER
+  at HOP 2: commit ef1aa41, MANIFEST.json sha256
+  22a3f2016ed07075f8a9aa5c3d01948fe12d7286c35c962231369e02c26ca02f, FLEET
+  COMMON unchanged, gate 169 passed with no other test changed. Do the
+  same for the v36 / v37 notes only if their procedure requires it (both
+  already answered).
+  (f) VW-OUTBOUND-ROWS (ROADMAP, low): outbound_notes.jsonl lacks rows for
+  the v36 and v37 ANSWERs (not backfilled, to stay under the outbound cap).
+  (g) VW-DEP-ALERTS (ROADMAP, security - a FIX-class item that applies
+  while parked): 24 Dependabot alerts open 2026-12-19 (high 20, medium 4;
+  tar, cross-spawn, glob, minimatch in app/ npm locks). Re-apply bumps
+  locally as operator commits, never merge the bot PR.
   ON UNPARK only (operator "keep VW" / "drive VW", or a SHA-matched MAIN
   unpark note):
   - VW-HELD-ORDERS: ORDERs 2026-11-14-0934 and 2026-11-16-2005 revive. Rebase
@@ -102,6 +125,17 @@ NEXT ACTION
     kit, no note to MAIN. Not worked while parked unless MAIN orders a FIX.
   - VW-PUBLIC-IDS (filed /done 7, ROADMAP, low): internal ROADMAP ids in
     public docs (optimization.md 74 / 135, controls.md 31, measurement.md 4).
+  Session 8 (2026-12-19, maintenance under the park). DONE: VW-KIT38 -
+  kit v38 adopted (ef1aa41; v36 7325b08 and v37 05d7256 earlier, unpushed
+  until /done 8). VW-INBOX - 22 notes, all already seen; v36 / v37 rows in
+  inbox_answers.jsonl closed with vw_loop.py close-order (answers had been
+  delivered and verified byte-equal); no note sent. Inbox at /done 8: no
+  note newer than the v37 FIX; v38 ORDER not yet delivered. ROADMAP: filed
+  VW-KIT38-ANSWER, VW-OUTBOUND-ROWS, VW-DEP-ALERTS, VW-LANE-REVIEW-S9; none
+  closed (archive unchanged). GATE at /done 8 (Git Bash, fleet_suite_gate,
+  `python -m pytest -o addopts=""`, Python 3.14): 169 passed, 0 failed, rc 0;
+  vw_privacy.py scan rc 0. Pushed at /done 8 (operator order): 7325b08,
+  05d7256, ef1aa41, the ROADMAP filings and this hand-off.
   Session 7 (2026-11-29, maintenance under the park; operator away). DONE:
   VW-CI-READ - /done 6 push 89a5a3b read back: ci 46175303792 success,
   codeql 46175303818 success, fleet-identity-guard 46175303973 success.
@@ -235,4 +269,4 @@ DO NOT RE-LITIGATE
     schedule runs it). Reverses: a red weekly tier 2, or a rule that every
     push runs Windows.
 
-SESSION: 8
+SESSION: 9

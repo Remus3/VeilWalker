@@ -38,6 +38,30 @@
   verify_main True); base 1c9dddd. On an unpark: rebase each on main, rerun
   the gate, merge, send the ONE ANSWER per ORDER. Their WORK rows were closed
   session 6 as HELD (no reply owed), so the loop does not re-queue them.
+- [ ] VW-KIT38-ANSWER (filed session 8, 2026-12-19): kit v38 is adopted
+  (ef1aa41) but MAIN's v38 ORDER note
+  (2026-12-13-1550-from-MAIN-ORDER-to-ALL-TEN-FLEET-KIT-v38-cumulative-ONE-ANSWER,
+  sha256 9DDE8B6C...) has not reached VW's inbox. When it lands: check its
+  bytes against MAIN's outbox copy, then send ONE ANSWER at HOP 2 naming
+  commit ef1aa41, the MANIFEST.json sha256, FLEET COMMON unchanged, and the
+  gate (169 passed, no other test changed). The v36 and v37 notes were
+  already answered (rows closed session 8). Accept: answer delivered and
+  re-hashed, N/M reached-count recorded.
+- [ ] VW-OUTBOUND-ROWS (filed session 8, low): ops outbound_notes.jsonl has
+  no rows for the v36 and v37 ANSWERs (not backfilled, to stay under the
+  outbound cap). Backfill with the kit's OutboundCap on a day with headroom.
+- [ ] VW-DEP-ALERTS (filed session 8, security, applies while parked): 24
+  Dependabot alerts open on 2026-12-19 (high 20, medium 4; packages tar,
+  cross-spawn, glob, minimatch, all in app/ npm locks). Re-apply each bump
+  locally as an operator commit (FLEET-COMMON 17: never merge a Dependabot
+  PR on GitHub; close it with a one-line comment), gate, push. Supersedes the
+  minimatch-only note in the /done 7 progress record.
+- [ ] VW-LANE-REVIEW-S9 (filed session 8): two new lane refs await review
+  (OPEN RISK in the hand-off): 8bc8c20 refs/fleet-lanes/lane-0-vw-build-1796551561
+  (2026-12-06, kit v36 ORDER re-verify, ROADMAP only, +10) and 1c7db54
+  refs/fleet-lanes/lane-0-vw-build-1796725260 (2026-12-08, kit v37 FIX
+  blocked note, ROADMAP only, +14). Check each note against MAIN's outbox
+  copy, then merge or retire (v36 / v37 already adopted on main).
 
 - [ ] VW-CASTING: Casting mode Quick Cast / Alternate cast Press and Hold 0.15
   / Items Instant Cast are menu-only and no file confirms them
