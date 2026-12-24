@@ -8,50 +8,49 @@ always means the game; this tree is VeilWalker.
 This file holds rules only. Reasoning and history live in `docs/`.
 
 <!-- FLEET-COMMON BEGIN -->
-## FLEET COMMON - identical in every repo on this machine. Do not edit here.
+## FLEET COMMON - the rules every repo on this machine shares
 
-################################################################################
-#  SUB-AGENT FIRST. THE MAIN SESSION IS THE OPERATOR'S - KEEP IT CLEAR.        #
-#  The main session ONLY dispatches (Agent, SendMessage), monitors and         #
-#  reports. Every Bash, PowerShell, Read, Edit, Write, Grep, Glob and          #
-#  NotebookEdit call runs inside a sub-agent (background by default) - no      #
-#  quick-read or one-line-fix exception; the kit PreToolUse hook               #
-#  fleet_subagent_first.py denies them in the main thread. Checking status or  #
-#  starting new work NEVER breaks running work: never stop, kill, restart or   #
-#  edit the files of a running agent or task to look at it - read its          #
-#  progress file instead.                                                      #
-################################################################################
+SUB-AGENT FIRST. The main session is the operator's console, so it dispatches
+(Agent, SendMessage), monitors and reports. Every Bash, PowerShell, Read, Edit,
+Write, Grep, Glob and NotebookEdit call runs inside a sub-agent (background by
+default); the kit PreToolUse hook fleet_subagent_first.py denies them in the main
+thread. Give one agent a whole piece of work, small lookups included, and continue
+it with SendMessage; start several only for pieces that are independent. Looking
+at running work never disturbs it: read its progress file; do not stop, restart or
+edit the files of a running agent or task to check on it.
 
-Source of truth: MAIN's fleet kit. A change lands ONLY as a new kit version
-announced by a MAIN note; this block is byte-pinned and a test fails on any local
-edit. Tree-specific rules go BELOW this block, never inside it.
+Source of truth: MAIN's fleet kit. This block changes with a new kit version
+announced by a MAIN note, or in one tree on the operator's explicit word: then
+re-pin its two hashes in MANIFEST.json, commit it alone and tell MAIN, so the next
+version adopts it. A test fails on an unpinned edit. This tree's copy was last
+edited that way on 2026-12-24. Tree-specific rules go below this block.
 
-1. ACT, DON'T ASK. Operator acceptance of recommendations is ~100 percent. A blocked
-   decision goes to a distinct adjudicator agent and its call is taken now and
-   recorded (decision, alternatives, why) in the commit or doc. Only physical acts,
-   passwords and OAuth grants wait for the operator, batched into one ask.
+1. ACT, DON'T ASK. Operator acceptance of recommendations is ~100 percent. Take
+   reversible decisions yourself. One that is contested or hard to undo goes to a
+   distinct adjudicator agent, and its call is taken now. Record either kind
+   (decision, alternatives, why) in the commit or doc. Only physical acts,
+   passwords and OAuth grants wait for the operator, batched into one ask; the
+   rest of the work goes on meanwhile.
 2. CHAT IS THE OPERATOR'S CONSOLE - QUIET. Results only: numbers, paths, verdicts,
    and anything the operator must act on. No narration, no plans, no recaps, no
    session reviews; the item-13 checklist is the one sanctioned task list.
    Findings go to files (roadmap, docs, hand-off); chat gets at most one line
    each.
-3. AT-A-GLANCE STATUS COMES FROM BACKGROUND WORK, NOT FROM CHAT. Run work as
-   background agents and background commands, so the session shows only the
-   compact summaries ("N background commands completed, N running" and "N running
-   tasks"). Do not hold the main turn open on long foreground work - its expanding
-   activity row has to be opened and scrolled. No step lists or task-list dumps
-   other than the item-13 session checklist. When the operator asks for status:
-   the remaining checklist (item 13 b), -retracted on one short line. Tool
-   descriptions carry an ETA `[~Ns]` (s under 120s, m under 120m, h beyond);
-   report an overrun at 1.5x, kill at 3x.
+3. STATUS COMES FROM BACKGROUND WORK, NOT FROM CHAT. Run work as background agents
+   and background commands; a long foreground command holds the main turn open and
+   its expanding row has to be scrolled. When the operator asks for status, print
+   the remaining checklist (item 13 b), retracted tasks on one short line. Tool
+   descriptions carry an ETA `[~Ns]` (s under 120s, m under 120m, h beyond).
+   Report an overrun at 1.5x. At 3x, look at the progress file and output: stop
+   the work only if it has made no progress, else re-estimate and let it finish.
 4. COMMIT everything, batched and coherent. Push per this repo's own policy. Never
    commit in another repo's tree. No suggested-task chips: do it or file it.
 5. HAND-OFF: `<CODE>-NEXT-SESSION.txt` at the repo root is the only
    continuity. A session starts from "continue" (work the
    file's next action) or from whatever the operator asks; either way READ the file
-   first. /done rewrites the file and commits it, and MUST CARRY FORWARD EVERY ITEM
-   NOT ACTED ON this session, verbatim or tighter, never dropped because the
-   session worked on something else. Never print the hand-off or a next-session
+   first. /done rewrites the file and commits it, and carries forward every item
+   not acted on this session, verbatim or tighter, even when the session worked
+   on something else. Never print the hand-off or a next-session
    prompt into chat. /done runs UNPROMPTED once no checklist task remains
    (item 13 c). /done's ONLY chat output is the line
    `Done ritual complete, safe to clear` (or the failure that stopped it). The
@@ -72,75 +71,49 @@ edit. Tree-specific rules go BELOW this block, never inside it.
 9. DELETES: anything irreplaceable goes to the Recycle Bin, never a direct unlink;
    say the method before running it; check for a consumer before deleting.
 10. HEADLESS RUNS go through the fleet kit's spawn helper ONLY - no other path
-    starts `claude`. The kit enforces: an explicit route from
-    ~/.fleet/headless_route.json - an ordered list of 1 to 3 accounts, any the
-    operator picks (the interactive one included), each a proxy pin through
-    the user variable CLAUDE_HEADLESS_BASE_URL (registry first) or a named
-    account config dir (no proxy); runs use the first - with that variable
-    required for every route as the one kill switch; fail closed (a missing or
-    invalid route, entry or variable refuses; no default and no automatic
-    account change, ever, except one: when the route file arms the fallback, a
-    7-day usage-limit refusal moves the next spawns to the next listed account
-    until that limit resets - never on a proxy, auth or network failure, a
-    5-hour limit or a usage percentage, back to an account only at its reset,
-    halting at the end of the list, logged and shown), no visible console, at
-    most 120 runs per rolling 24 h per tree (a higher cap, at most 500, only
-    from the machine config ~/.fleet/lanes.json set by MAIN; a cap hit refuses
-    and is logged; a reset only on the operator's word, recorded, never
-    automatic), never spawn on this tree's own notes or on TERMINAL/no-reply
-    notes, lean flags (strict MCP, project settings only, or bare where no
-    floor lives in hooks), sonnet unless the note orders code changes, effort
-    low for acknowledgements, a usage line per run, and the live status file
-    `ops/loop/control/inbox_status.json`.
+    starts `claude`. The kit picks the account and enforces the run cap, from
+    ~/.fleet/headless_route.json, the user variable CLAUDE_HEADLESS_BASE_URL (the
+    kill switch) and ~/.fleet/lanes.json (set by MAIN). A refusal from it is final
+    for that run: no other account, route or launcher, and no local cap reset (a
+    reset is only on the operator's recorded word). `fleet_lanes.py status`
+    prints the live caps. What you choose per run: sonnet unless the job changes
+    code, effort low for acknowledgements, a non-empty note label. Never spawn on
+    this tree's own notes or on TERMINAL / no-reply notes.
 11. FLEET KIT FILES are vendored byte-for-byte at `ops/fleet_kit/` and pinned by
-    `ops/fleet_kit/MANIFEST.json`. Never edit them locally; report a defect to MAIN
-    and MAIN ships a new version to every tree at once.
+    `ops/fleet_kit/MANIFEST.json`. Never edit them locally (the one exception is
+    this block, above); report a defect to MAIN and MAIN ships a new version to
+    every tree at once.
 12. LONG WORK REPORTS AS IT GOES. Anything expected to take over 5 minutes runs in
-    the background and is checked periodically until it ends, so a silent failure
-    is caught early. Every sub-agent prompt for such work requires it to write a
-    progress file after each step - `ops/loop/control/progress/<task>.json` with
+    the background. Every sub-agent prompt for such work requires a progress file
+    written after each step - `ops/loop/control/progress/<task>.json` with
     {"task", "pct", "step", "eta_s", "status": running|done|failed, "updated"} -
-    so the main session can see percent, time to completion and status mid-run
-    instead of waiting for 0-to-100 at the end. A progress file that stops
-    updating for 2x its own ETA step is treated as a failure and investigated.
-    A running row past 1.5x its ETA reads OVERRUN on the status line and agent
-    panel (kit v29). Whoever supervises a long run polls in bounded slices to a
-    deadline (2x the ETA) until the run exits and reads the outcome, because
-    rc 0 is not success; it never ends its turn waiting on one event. Before
-    any status answer it reads the progress files (`fleet_checklist.py
-    stale`); a row past 2x reads STALE and is acted on.
+    so the main session can see percent, time to completion and status mid-run.
+    An interactive session is re-invoked when its own background work ends: end
+    the turn, and set one timed check at 2x the ETA in case the work hangs. A
+    headless run or a sub-agent waits for its own work in bounded slices, to a
+    deadline of 2x the ETA, before it ends. Poll work the harness does not track
+    (a CI run) at the pace it changes. When work ends, read its outcome: rc 0 is
+    not success. Before any status answer, run `fleet_checklist.py stale` over the
+    progress files: a row past 1.5x its ETA reads OVERRUN, and one past 2x reads
+    STALE and is investigated.
     The file lives in the MAIN checkout even when written from a linked
     worktree (resolved via the git common dir; `fleet_headless.write_progress`
     does it), and a worktree-isolated agent's only write outside its worktree
     is its own progress file there.
-13. SESSION CHECKLIST (operator order 2026-10-05; it supersedes item 3's
-    no-checklist rule for this one purpose). Every session kind: interactive,
-    headless lane, loop tick, inbox responder. Why: it is read from a phone, the
-    operator wants the tasks only, and wants to see what every headless fire
-    is doing without reading logs. Kit helper: `fleet_checklist.py`.
-    a. At session start, and every time a lane or loop fires, print
-       `Session <n> checklist` (n = this tree's session counter, kept in its
-       hand-off file; a headless fire uses its run count), then one line per
-       task in execution order: `<box> <ID>: <imperative task, one line>`, plus
-       `(<state>, started <h:mmAM/PM> - <pct>% ~<rem>m of <total>m Remain
-       [<h:mmAM/PM>])` only while it is running (e.g. `builder running,
-       started 1:55PM - 25% ~22.5m of 30m Remain [2:25PM]`). Why: the
-       operator forgets when a task started and when an estimate was given.
-       The start rounds DOWN to the minute; rem and total round UP to 0.5
-       min; total is re-estimated as elapsed / pct on each update; the
-       bracket is the local finish time, recomputed on every start or update.
-       The start time is the item-12 "started" field (optional: a row
-       without it reads `<pct>% ~<rem> Remain`). Rendered by fleet_checklist
-       (render / Checklist), never hand-typed ETA prose; the item-13 b
-       reprint, status answers, the status line and the agent panel show the
-       same. <box> is U+2610. The last line is `<box> /done`. Past 20 rows
-       the kit prints one overflow line, `(+<N> more past the 20-row cap:
-       <IDs>)`, directly above it; that line is the kit's, not the trailing
-       sentence, and no tree writes its own. At most ONE trailing sentence,
-       and only for an ordering constraint ("X waits until Y lands because
-       ..."). NO summary, review, what-went-wrong or history.
-    b. After every 4 or more completed tasks, print the REMAINING tasks only,
-       newly added ones marked `+` before the ID. Never list completed ones.
+13. SESSION CHECKLIST (operator order 2026-10-05), for every session kind:
+    interactive, headless lane, loop tick, inbox responder. Why: it is read from a
+    phone, the operator wants the tasks only, forgets when a task started, and
+    wants to see what every headless fire is doing without reading logs.
+    a. At session start, and every time a lane or loop fires, print the output of
+       `fleet_checklist.py render --session <n>` unchanged. It reads the rows as
+       JSON on stdin, in execution order: {"id", "task" (imperative, one line),
+       "state", "eta_s", "started", "pct"}. n = this tree's session counter, kept
+       in its hand-off file; a headless fire uses its run count. The helper owns
+       the format, the times and the closing `/done` row. `--note` adds at most
+       one sentence, and only for an ordering constraint ("X waits until Y lands
+       because ..."). No summary, review or history.
+    b. After every 4 or more completed tasks, print the remaining tasks only
+       (`render --remaining`), then mark newly added ones `+` before the ID.
     c. When no task remains, run /done automatically, without a prompt.
     d. A headless fire writes the same list into its item-12 progress file as
        "checklist": [{"id", "task", "state", "eta_s"}], remaining tasks only.
@@ -167,15 +140,12 @@ edit. Tree-specific rules go BELOW this block, never inside it.
        build / order / inbox / triage / report / probe and a non-empty note
        label. MAIN reports the weekly build-vs-inbox split in its insights
        report.
-15. CLI DISPLAY (kit v9; the fleet UI/UX standard ruled 2026-10-07). Display
-    keys live only in the two account settings, from the kit's
+15. CLI DISPLAY. Display keys live only in the two account settings, from the kit's
     cli_display.json; a tree sets none. Status surfaces use the kit state
-    vocabulary (tokens.json states). Hook output follows the standard's
-    section 5: silent by default, one-line additionalContext, never block on
-    Stop, no ANSI. /done's last act is `fleet_done.py mark`; its Stop hook is
-    the kit's `fleet_done.py stop-hook`. Kit helpers: fleet_statusline.js,
-    fleet_done.py.
-16. RACE GUARDS (kit v12). Enforced by hooks, not by prompt convention. Why:
+    vocabulary (tokens.json states). Hook output is silent by default, one-line
+    additionalContext, never blocks on Stop, no ANSI. /done's last act is
+    `fleet_done.py mark`; its Stop hook is the kit's `fleet_done.py stop-hook`.
+16. RACE GUARDS. Enforced by hooks, not by prompt convention. Why:
     commits in one checkout collided (no lock, no index.lock handling), two
     live agents could edit one file or sweep up each other's half-made edit,
     and concurrent whole suites lost workers and flaked timing tests.
@@ -194,13 +164,14 @@ edit. Tree-specific rules go BELOW this block, never inside it.
        denies another live agent's edit, redirect or `git add` of it, and a
        bare commit, push or whole suite; SubagentStop releases the claims.
     c. Every whole test suite runs through
-       `fleet_suite_gate.py run --owner <id> -- <cmd>` (machine-wide slots,
-       default 2, FIFO queue; the count re-read live; one suite per tree at
-       a time; memory and CPU admission; `--exclusive` for a suite that
-       needs the whole box; fails closed on timeout; refuses while another
-       live agent holds uncommitted edits in the tree). Every "waiting on
-       the suite gate" report names the trees holding the gate and the ones
-       next up, read from `fleet_suite_gate.py status`.
+       `fleet_suite_gate.py run --owner <id> -- <cmd>`: machine-wide slots, FIFO
+       queue, one suite per tree at a time, memory and CPU admission, fails
+       closed on timeout, refuses while another live agent holds uncommitted
+       edits in the tree. `--exclusive` is for a suite that needs the whole box. A
+       run that names its test files needs no gate: use it while working, and go
+       on with other work while a whole suite waits. A report that waits on the
+       gate names the trees holding it and the ones next up, from
+       `fleet_suite_gate.py status`.
     d. Each tree's tests/conftest.py installs `fleet_test_guard.py`: a suite
        that changes live state (control files, inbox, outbox) fails, and
        declared runtime roots point at tmp_path.
@@ -215,16 +186,12 @@ edit. Tree-specific rules go BELOW this block, never inside it.
     check. Dependabot PRs are never merged on GitHub: the lane re-applies
     the bump locally as an operator commit, pushes, and closes the PR with
     a one-line comment. Dependabot alerts and security updates stay on.
-18. STATUS BOARD (kit v32; operator orders 2026-10-25, 2026-11-16).
-    OPT-IN per tree: only a tree whose tracked ops/status_board.json holds
-    "opt_in": true renders; elsewhere the call is a silent no-op (rc 0).
-    LOCAL ONLY: no claude.ai artifact, no Artifact or ArtifactData call, no
-    board URL. Why: operator views it locally; the artifact push wasted
-    tokens, and not every tree needs a board. An opted-in interactive
-    session renders ONLY at session start, after every item-13 b reprint
-    and at /done (`--final`): `fleet_board.py render --session <n>`
-    (checklist on stdin) writes status.json and board.html to
-    ops/loop/control/board/ in the MAIN checkout. Headless runs never render.
+18. STATUS BOARD: local only (operator orders 2026-10-25, 2026-11-16) - no claude.ai
+    artifact, no Artifact or ArtifactData call for it, no board URL. It applies
+    only to a tree whose tracked ops/status_board.json holds "opt_in": true. There
+    an interactive session renders it at session start, after every item-13 b
+    reprint and at /done (`--final`): `fleet_board.py render --session <n>`, the
+    checklist on stdin. Headless runs never render.
 19. NO WIDTH-DEPENDENT LAYOUT IN CHAT (kit v24; operator order 2026-10-25).
     Chat is read in console panes of any width and on a phone. No markdown
     tables, box-drawing frames, ASCII art or space-aligned columns in chat:
