@@ -194,3 +194,20 @@
   (model and effort per spawn) already holds in `tools/vw_lane.py plan()`.
   Filed by lane 13e8cd4. Done 2026-11-28 session 6: memory saved byte for
   byte and read back (see the hand-off). Proof: bd324ec.
+
+## Closed 2026-12-24 (session 9)
+
+- [x] VW-KIT38-ANSWER (filed session 8, 2026-12-19): kit v38 is adopted
+  (ef1aa41) but MAIN's v38 ORDER note
+  (2026-12-13-1550-from-MAIN-ORDER-to-ALL-TEN-FLEET-KIT-v38-cumulative-ONE-ANSWER,
+  sha256 9DDE8B6C...) has not reached VW's inbox. When it lands: check its
+  bytes against MAIN's outbox copy, then send ONE ANSWER at HOP 2 naming
+  commit ef1aa41, the MANIFEST.json sha256, FLEET COMMON unchanged, and the
+  gate (169 passed, no other test changed). The v36 and v37 notes were
+  already answered (rows closed session 8). Accept: answer delivered and
+  re-hashed, N/M reached-count recorded.
+  Closed 2026-12-24 session 9: superseded. The v39 ORDER (2026-12-19-2046)
+  states that it supersedes the queued, undelivered v38 entry, so no v38 note
+  will land. Its ONE ANSWER (2026-12-20-0407) names ef1aa41 and 2a027f2 and is
+  byte-equal to the copy in MAIN's inbox; the v39 row was closed with
+  `vw_loop.py close-order`. Proof: 2a027f2.

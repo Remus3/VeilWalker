@@ -38,15 +38,6 @@
   verify_main True); base 1c9dddd. On an unpark: rebase each on main, rerun
   the gate, merge, send the ONE ANSWER per ORDER. Their WORK rows were closed
   session 6 as HELD (no reply owed), so the loop does not re-queue them.
-- [ ] VW-KIT38-ANSWER (filed session 8, 2026-12-19): kit v38 is adopted
-  (ef1aa41) but MAIN's v38 ORDER note
-  (2026-12-13-1550-from-MAIN-ORDER-to-ALL-TEN-FLEET-KIT-v38-cumulative-ONE-ANSWER,
-  sha256 9DDE8B6C...) has not reached VW's inbox. When it lands: check its
-  bytes against MAIN's outbox copy, then send ONE ANSWER at HOP 2 naming
-  commit ef1aa41, the MANIFEST.json sha256, FLEET COMMON unchanged, and the
-  gate (169 passed, no other test changed). The v36 and v37 notes were
-  already answered (rows closed session 8). Accept: answer delivered and
-  re-hashed, N/M reached-count recorded.
 - [ ] VW-PROMPT-AUDIT-FOLLOWUPS (filed 2026-12-24, prompt audit; upkeep, may be
   worked while parked). (1) FLEET-COMMON was edited in this tree on the
   operator's word ("frozen edit allowed"); MAIN has a note asking to adopt it.
@@ -54,7 +45,11 @@
   each local change the new version lacks, unless MAIN ruled against it. (2) MAIN's
   drift sweep reads VW as drifted until then; that is expected. (3) CLAUDE.md is
   still over the 200 lines the Claude Code docs advise; most of it is the shared
-  block, so the next cut is MAIN's.
+  block, so the next cut is MAIN's. (4) MAIN's answer to the defect report also
+  settles three requested kit changes: Read / Grep / Glob in the main thread, a
+  third suite slot, `+` marks in the checklist command. (5) This project's
+  memories sit in the second account's config dir only; a session under the first
+  account loads none. Decide whether the model / effort memory belongs in both.
 - [ ] VW-SKILL-CANDIDATES (filed 2026-12-24, low): considered, not added.
   typescript-lsp and pyright-lsp plugins (code intelligence for app/ and tools/):
   neither language server is on PATH and app work is parked; revisit on unpark. A
@@ -71,12 +66,17 @@
   locally as an operator commit (FLEET-COMMON 17: never merge a Dependabot
   PR on GitHub; close it with a one-line comment), gate, push. Supersedes the
   minimatch-only note in the /done 7 progress record.
+  Read 2026-12-24: 23 alerts open; Dependabot PRs #3 (electron 45.2.1 to
+  45.8.2) and #4 (three GitHub Actions bumps) open.
 - [ ] VW-LANE-REVIEW-S9 (filed session 8): two new lane refs await review
   (OPEN RISK in the hand-off): 8bc8c20 refs/fleet-lanes/lane-0-vw-build-1796551561
   (2026-12-06, kit v36 ORDER re-verify, ROADMAP only, +10) and 1c7db54
   refs/fleet-lanes/lane-0-vw-build-1796725260 (2026-12-08, kit v37 FIX
   blocked note, ROADMAP only, +14). Check each note against MAIN's outbox
   copy, then merge or retire (v36 / v37 already adopted on main).
+  Third ref, added 2026-12-24: 362c2fc refs/fleet-lanes/lane-0-vw-build-1797761160
+  (2026-12-20, kit v39 blocked note, ROADMAP only, +15); v39 is adopted on main
+  in 2a027f2 and answered.
 
 - [ ] VW-CASTING: Casting mode Quick Cast / Alternate cast Press and Hold 0.15
   / Items Instant Cast are menu-only and no file confirms them
