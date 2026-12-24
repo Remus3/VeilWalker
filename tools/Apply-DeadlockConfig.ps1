@@ -1,7 +1,7 @@
 # Apply-DeadlockConfig.ps1 - re-apply the VW repo's Deadlock configuration.
 #
 # Windows PowerShell 5.1. ASCII + LF. Parse-checked by tests/test_ps_parse.py;
-# never executed on the dev box to test it (it reconfigures the machine).
+# test it with -WhatIf only: a real run reconfigures the machine.
 #
 # What it does, one step at a time, each backed up first and read back:
 #   1. copy config/autoexec.cfg -> <Deadlock>/game/citadel/cfg/autoexec.cfg

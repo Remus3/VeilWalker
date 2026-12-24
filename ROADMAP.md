@@ -47,6 +47,21 @@
   gate (169 passed, no other test changed). The v36 and v37 notes were
   already answered (rows closed session 8). Accept: answer delivered and
   re-hashed, N/M reached-count recorded.
+- [ ] VW-PROMPT-AUDIT-FOLLOWUPS (filed 2026-12-24, prompt audit; upkeep, may be
+  worked while parked). (1) FLEET-COMMON was edited in this tree on the
+  operator's word ("frozen edit allowed"); MAIN has a note asking to adopt it.
+  At the next kit adoption, compare the new block with this tree's copy and keep
+  each local change the new version lacks, unless MAIN ruled against it. (2) MAIN's
+  drift sweep reads VW as drifted until then; that is expected. (3) CLAUDE.md is
+  still over the 200 lines the Claude Code docs advise; most of it is the shared
+  block, so the next cut is MAIN's.
+- [ ] VW-SKILL-CANDIDATES (filed 2026-12-24, low): considered, not added.
+  typescript-lsp and pyright-lsp plugins (code intelligence for app/ and tools/):
+  neither language server is on PATH and app work is parked; revisit on unpark. A
+  recorded app-launch skill (`/run-skill-generator`): it needs one verified launch
+  of the Electron app; do it with the first VW-APP epic after unpark.
+  claude-md-management: `/doctor prompt-audit` already covers it. A kit-adoption
+  skill: MAIN's rollout note already carries the procedure.
 - [ ] VW-OUTBOUND-ROWS (filed session 8, low): ops outbound_notes.jsonl has
   no rows for the v36 and v37 ANSWERs (not backfilled, to stay under the
   outbound cap). Backfill with the kit's OutboundCap on a day with headroom.

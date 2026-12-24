@@ -1,114 +1,98 @@
 ---
-description: End-of-session ritual - gate, commit, push (tiered), roadmap, inbox, and the VW-NEXT-SESSION.txt hand-off rewritten with every unworked item carried forward. Chat output is one line.
+description: End-of-session ritual - gate, roadmap, hand-off, commit, one batched push, done marker. Use when no session-checklist task remains, or when the operator types /done. Chat output is one line.
 argument-hint: [optional one-line session topic]
 ---
 
 # /done - end-of-session ritual
 
-Run EVERY section, in order, quietly. Session topic, if given: $ARGUMENTS
+Session topic, if given: $ARGUMENTS
 
-**/done RUNS UNPROMPTED** once no session-checklist task remains (FLEET-COMMON
-items 5 and 13 c).
+Run the sections in order. They end with the hand-off and every commit pushed
+in one push, and the done marker set.
 
-**THE ONLY CHAT OUTPUT OF /done IS ONE LINE:**
+The only chat output is one line: `Done ritual complete, safe to clear`, or,
+if a section stopped the ritual, one line naming the failure that stopped it.
+The operator reads chat on a phone; everything else goes in files.
 
-```
-Done ritual complete, safe to clear
-```
-
-or, if a section stopped the ritual, one line naming the failure that stopped
-it. No banner, no gate table, no checklist, no review, no hand-off text.
-
-**THE MAIN SESSION DISPATCHES THE WHOLE RITUAL TO ONE SUB-AGENT** (kit v10
-subagent-first hook). Its prompt carries this file's sections in order, the
-session topic, the counter `n` and the checklist tasks the session printed.
-The sub-agent ends with exactly the one line above (or the failure line); the
-main session relays only that line.
+The main session hands the whole ritual to one sub-agent (the kit hook denies
+file and shell tools in the main thread). Its prompt carries this file, the
+session topic, the counter `n` and the checklist tasks the session printed. The
+sub-agent ends with the one line, and the main session relays it.
 
 ## Pre-flight - checklist and inbox
 
-- Every task on the printed `Session <n> checklist` is DONE or CARRIED into
-  `VW-NEXT-SESSION.txt` (section 6). A task that is neither stops the ritual.
+- Every task on the printed `Session <n> checklist` is done, or carried into
+  `VW-NEXT-SESSION.txt` (section 2).
 - Inbox: list `moon_sync_inbox/` by mtime; `fleet_inbox.classify(name, "VW")`
   each new note. ACK / INFORMATION / TERMINAL / ANSWER: record, never answer.
   ORDER / FIX / RULING: done this session or carried as a hand-off item.
 
 ## 1. Gate
 
+Start it from Git Bash: from PowerShell, `tests/test_commit_msg_hook.py` finds
+the WSL bash and fails. `-o addopts=""` makes pytest print the pass count.
+
 ```
 python tools/vw_privacy.py scan
-python ops/fleet_kit/fleet_suite_gate.py run --owner <id> -- <absolute python> -m pytest -q
+python ops/fleet_kit/fleet_suite_gate.py run --owner <id> -- <absolute python> -m pytest -o addopts=""
 ```
 
 `<id>` is the caller's claims owner id (`<session_id>.<agent_id>`). A gate
-timeout fails closed. RED this session introduced: fix and re-run, never commit
+timeout fails closed. Fix a red this session introduced and re-run; never commit
 over it.
 
-## 2. Commit
+## 2. Records, then commit
 
-- Stage file by file; never `git add -A`. Nothing from `ops/runtime/`, no raw
+Write the records first, so that one push carries them.
+
+- `ROADMAP.md` holds open work only. Add what this session opened; move closed
+  items, verbatim, to `docs/roadmap-archive.md` with the proving path.
+- Only if this session touched the game: `python tools/vw_paths.py`,
+  `python tools/vw_launch.py check`, `python tools/vw_video.py check`, and put
+  the readings (redacted) in the hand-off.
+- Rewrite `VW-NEXT-SESSION.txt`. Read the current file first and carry forward
+  every item not acted on, verbatim or tighter. An item leaves only when done
+  (and the commit or doc says so) or retracted (and the file says why).
+  Read n from the one column-0 `SESSION: <n>` line and write exactly one
+  `SESSION: <n+1>` line, as the last line of the new file.
+  The repo is public: no path, id, name or email; siblings by channel code only.
+- `python ops/fleet_kit/fleet_done.py archive --auto` (acts only on a large
+  hand-off; moves older blocks to `docs/handoff-archive/`).
+- The records changed after the gate, so check them:
+  `python -m pytest tests/test_fleet_kit_conformance.py tests/test_privacy.py tests/test_ascii_lf.py`.
+
+Commit:
+
+- Stage file by file, never `git add -A`. Nothing from `ops/runtime/`, no raw
   game backup (only `config/baseline/` copies made by `vw_privacy.py scrub`).
 - `python ops/fleet_kit/fleet_gitlock.py run --owner <id> -- git commit -F <file>`
-  (message file in the session scratchpad; ASCII; no trailer of any kind).
+  (message file named as FLEET-COMMON 16 a says; ASCII; no trailer).
 - Never `--amend`, never `--no-verify`.
 
-## 3. Push - batched, tiered (CLAUDE.md "Commit and push")
+## 3. Push - batched (CLAUDE.md "Commit and push")
 
-ONE push per session, here:
+One push per session, here:
 `python ops/fleet_kit/fleet_gitlock.py run --owner <id> -- git push origin main`.
 The pre-push hook runs the identity gate and the privacy scan; a push that
-printed an error is the failure line. Then `gh run list --branch main --limit 3`:
-record the run the push triggered as green, red or pending (a docs-only push
-fires no `ci` run; that is not a failure). Never force-push.
+printed an error is the failure line. Never force-push.
 
-## 3a. Public presentation trigger (VW-PUBLIC-REVIEW, `docs/public-presentation.md`)
+Then `gh run list --commit <full tip sha>`. The hand-off is already committed,
+so write the pushed range and each run as green, red or pending to the
+gitignored `ops/loop/control/progress/s<n>-done.json`; the hand-off's next
+action tells the next session to read it. A docs-only push fires no `ci` run;
+that is not a failure.
 
-After the push, run `python tools/vw_lane.py review-due`: exit 0 is due, exit 1
-is not, and it prints one line. Skipped inside a cooldown (`retry_after` in
-`ops/loop/control/public_review_state.json`, written when a review ended rc 1 on
-a limit or auth failure): carry that one line into the hand-off. Otherwise due
-when the file is missing, the last run failed, `<last_commit>..origin/main` names
-a user-facing surface (README.md, LICENSE, NOTICE, SECURITY.md, docs/ outside
-research and archives, .github/, a new top-level dir or tools/ entry point), a
-tag was added since, or `last_date` is 7 or more days old. Due: start
-`python tools/vw_lane.py run review --note public-review --prompt-file <file>`
-in the BACKGROUND with the job of `docs/public-presentation.md` section 4;
-never wait for it. Not due: do nothing. Names and dates only; read no file
-contents for this check.
+## 3a. Public presentation trigger (`docs/public-presentation.md`)
 
-## 4. ROADMAP.md
+`python tools/vw_lane.py review-due` prints one line; exit 0 is due, exit 1 is
+not. Not due, or skipped inside a cooldown: add the line to `s<n>-done.json`.
+Due: start the job of `docs/public-presentation.md` section 4 in the background
+and do not wait for it:
+`python tools/vw_lane.py run review --note public-review --effort low --prompt-file <file>`.
 
-Open work only. Add what this session opened; move closed items, verbatim, to
-`docs/roadmap-archive.md` with the proving path.
+## 4. The done marker, then the one line
 
-## 5. Game state read-back (only if this session touched the game)
-
-`python tools/vw_paths.py`, `python tools/vw_launch.py check`,
-`python tools/vw_video.py check`: record the readings (redacted) in the hand-off.
-
-## 6. Rewrite `VW-NEXT-SESSION.txt` - CARRY FORWARD EVERY ITEM NOT ACTED ON
-
-- Read the CURRENT file first; every item not acted on is carried, verbatim or
-  tighter. An item leaves only when done (and the commit or doc says so) or
-  retracted (and the file says why).
-- Read n from the one column-0 `SESSION: <n>` line; write exactly one
-  `SESSION: <n+1>` line, the LAST line of the new file.
-- Raw text, ASCII, LF. PUBLIC repo: no path, id, name or email; siblings by
-  channel code only. `python tools/vw_privacy.py scan` must stay clean.
-- Before the commit: `python ops/fleet_kit/fleet_done.py archive --auto`
-  (kit v31; acts only at 27648 B or more, moves older STATE OBSERVED blocks to
-  `docs/handoff-archive/`); commit the hand-off and any archive file together.
-- Commit it through fleet_gitlock (section 2) and push it with the batch.
-
-## 7. Board (local only, kit v23)
-
-`python ops/fleet_kit/fleet_board.py render --session <n>` with the last
-printed checklist on stdin renders `ops/loop/control/board/board.html`. No
-Artifact or ArtifactData call.
-
-## 8. The done marker, then the one line
-
-Only after the commit, the push and the hand-off are READ BACK:
+After the commit, the push and the hand-off are read back:
 
 ```
 python ops/fleet_kit/fleet_done.py mark --session <n> --status done
@@ -117,5 +101,4 @@ python ops/fleet_kit/fleet_done.py mark --session <n> --status done
 If a section stopped the ritual:
 `python ops/fleet_kit/fleet_done.py mark --session <n> --status failed --reason "<step>"`.
 
-Then print exactly `Done ritual complete, safe to clear`, or the one failure
-line. Nothing before it, nothing after it.
+Then print the one line, with nothing before or after it.

@@ -69,10 +69,8 @@ State file (gitignored, per host): `ops/loop/control/public_review_state.json`
 ## 4. The job
 
 - Started by `/done` in the background, never awaited:
-  `python tools/vw_lane.py run review --note public-review --prompt-file <file>`
+  `python tools/vw_lane.py run review --note public-review --effort low --prompt-file <file>`
   (prompt file in the session scratchpad). Sonnet, effort low, kind build.
-  `vw_lane.py` today sets effort low only for inbox / triage; an `--effort`
-  option is part of the VW-PUBLIC-REVIEW acceptance.
 - Reads only: `README.md`, the in-scope docs of section 1, the name-only diff
   since `last_commit`, `gh repo view --json description,homepageUrl,repositoryTopics,licenseInfo`
   and the latest release. It does not read the whole repo (no `tools/`,
@@ -81,7 +79,7 @@ State file (gitignored, per host): `ops/loop/control/public_review_state.json`
   them back with `gh repo view --json`. Never visibility, branch protection or
   the social preview (report those to the hand-off).
 - File edits: committed in its lane through `fleet_gitlock` with no trailer;
-  pushed with the next session's `/done` batch (docs-only tier). Never a push
+  pushed with the next session's `/done` batch. Never a push
   of its own.
 - Ends by writing the state file (HEAD it reviewed, today, result) in the main
   checkout and its progress file `progress/lane-<i>.json`. A failed run leaves

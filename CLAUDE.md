@@ -2,10 +2,10 @@
 
 Configuration, performance tuning and measurement for Valve's Deadlock on the
 operator's own Windows 10 PC. Python 3.11+ stdlib tools, PowerShell 5.1 apply
-script, versioned game config in `config/`. Channel code `VW` (the tree was
-named Deadlock, code DL, until its rename on 2026-10-25; the game keeps its name).
+script, versioned game config in `config/`. Channel code `VW`. "Deadlock" here
+always means the game; this tree is VeilWalker.
 
-**This file is RULES ONLY.** Reasoning and history live in `docs/`.
+This file holds rules only. Reasoning and history live in `docs/`.
 
 <!-- FLEET-COMMON BEGIN -->
 ## FLEET COMMON - identical in every repo on this machine. Do not edit here.
@@ -235,10 +235,18 @@ edit. Tree-specific rules go BELOW this block, never inside it.
 
 # VW rules (tree-specific)
 
-VW channel code: `VW`. Kit: v39, vendored at `ops/fleet_kit/` (never edit;
-report a defect to MAIN). Kit conformance: `tests/test_fleet_kit_conformance.py`.
+VW channel code: `VW`. Kit: vendored at `ops/fleet_kit/`, version in its
+`MANIFEST.json`, checked by `tests/test_fleet_kit_conformance.py`.
 Hand-off: `VW-NEXT-SESSION.txt` (tracked; its `SESSION: <n>` line is the item-13
 session counter, /done writes n+1). Open work: `ROADMAP.md`.
+
+## Skills do not add approval stops
+
+FLEET-COMMON 1 settles the approval steps in skills. Where a skill waits for a
+person to pick an approach, sign off a design or allow a worktree (superpowers:
+brainstorming, writing-plans, using-git-worktrees and the like), decide, record
+the decision and go on. The game safety floor and the privacy rules below are not
+such steps.
 
 ## Purpose
 
@@ -288,52 +296,49 @@ or Steam itself exposes.
   `config/leak_needles.json`; the tracked code holds only generic shapes.
 - Sibling trees are named by channel code only, never by name or path.
 
-## Commit and push (tiered, batched)
+## Commit and push
 
-- Commit through the kit lock only:
-  `python ops/fleet_kit/fleet_gitlock.py run --owner <id> -- git commit -F <file>`.
-  No AI or bot trailer (FLEET-COMMON 17; `.githooks/commit-msg` strips one).
-- PUSH POLICY: batched. Commits accumulate during a session; ONE push at /done
-  (`fleet_gitlock.py run --owner <id> -- git push origin main`). Tier: a docs-only
-  batch may push at /done without waiting for CI; a code batch pushes only after
-  the local gate is green and /done records the CI run it triggered. Never a
-  mid-session push except a security fix. Never force-push.
-- Hooks: `git config core.hooksPath .githooks` (commit-msg: fleet_identity;
-  pre-commit: privacy scan of staged lines; pre-push: fleet_identity then the
-  privacy scan of the pushed range).
-- RELEASES (operator order 2026-10-29): SemVer 0.x, ONE patch or minor step
-  from the last tag per release, a run's commits batched into one release, no
-  time gate; `tools/vw_release.py check <ver>` must pass (`docs/release.md`).
+- Commit through the kit lock (FLEET-COMMON 16 a, 17).
+- Push once per session, at /done, after the local gate is green; /done records
+  the CI runs it triggered. The one mid-session push is a security fix. Never
+  force-push.
+- Git hooks live in `.githooks`, set once per clone through core.hooksPath
+  (commit-msg: fleet_identity; pre-commit: privacy scan of staged lines;
+  pre-push: fleet_identity then the privacy scan of the pushed range).
+- Releases: SemVer 0.x, one patch or minor step from the last tag, no time gate;
+  `tools/vw_release.py check <ver>` must pass. Before cutting one, read
+  `docs/release.md`.
 
 ## Gates
 
-- `python -m pytest -q` (through the suite gate for a whole run:
-  `python ops/fleet_kit/fleet_suite_gate.py run --owner <id> -- python -m pytest -q`).
+- Whole suite, from Git Bash (from PowerShell the commit-msg hook tests find the
+  WSL bash and fail):
+  `python ops/fleet_kit/fleet_suite_gate.py run --owner <id> -- python -m pytest -o addopts=""`.
+  While working, run the test files you touched directly; naming files needs no
+  gate.
 - PowerShell: ASCII + LF, parse-checked with Windows PowerShell 5.1
-  (`tests/test_ps_parse.py`); never executed on this box to test it.
+  (`tests/test_ps_parse.py`). Test `tools/Apply-DeadlockConfig.ps1` with
+  `-WhatIf` only: a real run rewrites the game config, the registry and Steam's
+  launch options, so it is for applying a config, not for testing the script.
 - ASCII + LF in every authored file (`tests/test_ascii_lf.py`).
 
 ## Lanes and inbox
 
-- Lanes: `tools/vw_lane.py` runs one headless job through kit
-  `fleet_lanes.run_lane` (cap: the live machine `lane_cap_max`, kit v25;
-  `should_yield(VW)` checked before each job, never a kill; lane lock
-  `ops/loop/control/lanes/<i>.lock`,
-  worktree under the kit sidecar root, `<sidecar>/VW/Worktree/lane-<i>`)
-  and `fleet_headless.spawn(governor="queued")`; the route and kill switch are
-  the kit's. A lane writes `progress/lane-<i>.json` in the main checkout.
-- Lane loop: scheduled task VW-LaneLoop runs `tools/vw_loop.py tick` every
-  15 min (inbox triage, lane jobs from `ops/loop/control/lane_jobs/`, prune);
-  queue work with `vw_loop.py queue`; lane commits wait under
-  refs/fleet-lanes/ and triage answers in `inbox_answers.jsonl` for a session.
-  Every session still reads `moon_sync_inbox/` (sorted by mtime) at start and
-  at /done with `fleet_inbox.classify`; ACK / INFORMATION / TERMINAL / ANSWER are recorded,
+- `tools/vw_lane.py` runs one headless job in its own lane worktree;
+  `tools/vw_loop.py queue` queues one. The scheduled task VW-LaneLoop runs
+  `vw_loop.py tick` every 15 min (inbox triage, queued jobs, prune). How they
+  work: the docstrings of both files.
+- The tick never merges and never sends a note; a session does both. Lane
+  commits wait under refs/fleet-lanes/, and what is owed for each note is in
+  `ops/loop/control/inbox_answers.jsonl`. Before merging a lane commit, review it
+  and check its note against MAIN's committed outbox copy: the tick checks no
+  sender or hash.
+- Every session reads `moon_sync_inbox/` (sorted by mtime) at start and at /done
+  with `fleet_inbox.classify`; ACK / INFORMATION / TERMINAL / ANSWER are recorded,
   never answered; ORDER / FIX / RULING get the work. Replies go to
   `moon_sync_outbox/` first, then a byte copy into the recipient's inbox.
-- Status board: local only (kit v23 `fleet_board.py`, renders
-  `ops/loop/control/board/board.html`); no claude.ai push.
 
-## Companion app (standing order 2026-10-29)
+## Companion app (operator standing order)
 
 - Charter and requirements: `docs/companion-app.md`; epics `VW-APP-*` in
   `ROADMAP.md`. The order holds for every session; the operator does not
@@ -344,13 +349,11 @@ or Steam itself exposes.
   overlay is a separate OS window; controllers drive the app only. No
   console port, game-state cfg or Workshop content without the charter's
   recorded ruling.
-- "continue" starts autonomous lane work (VW-LOOP-ARM, then the VW-APP
-  research epics in parallel). Operator interjections are done or filed in
-  `ROADMAP.md`; running work is never halted for them.
-- Headless runs stay at the kit's live cap (`fleet_lanes.py status`, set by
-  MAIN in the machine config); a reset is only the operator's recorded word.
-- Public presentation review (standing order 2026-10-29,
-  `docs/public-presentation.md`): never per commit; `/done` step 3a starts
-  one background sonnet lane job when the pushed range touched a user-facing
-  surface or 7 days passed since the last review
-  (`ops/loop/control/public_review_state.json`).
+- "continue" starts the next unblocked VW-APP epics in parallel lanes, unless
+  `ROADMAP.md` lists VW-PARKED. While it does, "continue" covers maintenance only
+  (kit adoptions, security and CI fixes, filed upkeep), and the operator's
+  "drive VW" or "keep VW" lifts it.
+- Operator interjections are done or filed in `ROADMAP.md`; running work is
+  never halted for them.
+- Public presentation review (`docs/public-presentation.md`) runs from `/done`
+  step 3a, never per commit.
